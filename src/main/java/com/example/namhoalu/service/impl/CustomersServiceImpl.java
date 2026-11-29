@@ -1,5 +1,6 @@
 package com.example.namhoalu.service.impl;
 
+import com.example.namhoalu.globalexception.CustomsException.DuplicateResourceException;
 import com.example.namhoalu.repositories.CustomersRepository;
 import com.example.namhoalu.repositories.entity.CustomersEntity;
 import com.example.namhoalu.service.CustomersService;
@@ -17,8 +18,8 @@ import java.util.List;
 public class CustomersServiceImpl implements CustomersService {
     @Autowired
     private CustomersRepository customersRepository;
-    
 
+    @Override
     public List<CustomersResponseDTO> findCustomersDynamic(CustomersRequestDTO customersRequestDTO) {
         List<CustomersEntity> customersEntities = customersRepository.findCustomersDynamic(customersRequestDTO);
 
@@ -29,5 +30,27 @@ public class CustomersServiceImpl implements CustomersService {
             customersResponseDTOList.add(customersResponseDTO);
         }
         return customersResponseDTOList;
+    }
+
+    @Override
+    public CustomersResponseDTO createANewCustomer(CustomersRequestDTO customersRequestDTO) {
+        String maKh = customersRequestDTO.getMaKh().trim();
+
+        if (customersRepository.existsById(maKh)) {
+            throw new DuplicateResourceException("Mã khách hàng '" + maKh + "' đã tồn tại");
+        }
+
+        CustomersEntity customersEntity = CustomersEntity.builder().maKh(customersRequestDTO.getMaKh().trim()).tenKh(customersRequestDTO.getTenKh()).diaChi(customersRequestDTO.getDiaChi()).mst(customersRequestDTO.getMst().trim()).dienThoai(customersRequestDTO.getDienThoai().trim()).daiDien(customersRequestDTO.getDaiDien()).cccd(customersRequestDTO.getCccd().trim()).createdDate(customersRequestDTO.getCreatedDate()).build();
+
+        CustomersResponseDTO customersResponseDTO = fromCustomersEntityToCustomersResponseDTO(customersEntity);
+
+        customersRepository.save(customersEntity);
+        return customersResponseDTO;
+    }
+
+    private CustomersResponseDTO fromCustomersEntityToCustomersResponseDTO(CustomersEntity customersEntity) {
+        CustomersResponseDTO customersResponseDTO = CustomersResponseDTO.builder().maKh(customersEntity.getMaKh().trim()).tenKh(customersEntity.getTenKh()).diaChi(customersEntity.getDiaChi()).mst(customersEntity.getMst().trim()).dienThoai(customersEntity.getDienThoai().trim()).daiDien(customersEntity.getDaiDien()).cccd(customersEntity.getCccd().trim()).createdDate(customersEntity.getCreatedDate()).build();
+
+        return customersResponseDTO;
     }
 }

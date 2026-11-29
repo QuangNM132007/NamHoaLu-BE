@@ -11,5 +11,6 @@ public interface CustomersService {
 
     List<CustomersResponseDTO> findCustomersDynamic(CustomersRequestDTO customersRequestDTO);
 
+    CustomersResponseDTO createANewCustomer(CustomersRequestDTO customersRequestDTO);
 
 }
