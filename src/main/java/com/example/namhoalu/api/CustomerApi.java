@@ -30,10 +30,16 @@ public class CustomerApi {
         return ResponseEntity.status(HttpStatus.CREATED).body(customersResponseDTO);
     }
 
-    @PutMapping("/api/customers/{maKH}")
-    public ResponseEntity<CustomersResponseDTO> updateACustomer(@Valid @RequestBody CustomersRequestDTO customersRequestDTO, @PathVariable(name = "maKH") String maKh) {
+    @PutMapping("/api/customers/{maKh}")
+    public ResponseEntity<CustomersResponseDTO> updateACustomer(@Valid @RequestBody CustomersRequestDTO customersRequestDTO, @PathVariable(name = "maKh") String maKh) {
         CustomersResponseDTO customersResponseDTO1 = customersService.updateACustomer(maKh, customersRequestDTO);
         return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTO1);
+    }
+
+    @DeleteMapping("/api/customers/{maKh}")
+    public ResponseEntity<CustomersResponseDTO> deleteACustomer(@PathVariable(name = "maKh") String maKh) {
+        customersService.deleteACustomer(maKh);
+        return ResponseEntity.noContent().build();
     }
 
 }

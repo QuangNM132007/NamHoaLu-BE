@@ -15,4 +15,6 @@ public interface CustomersService {
 
     CustomersResponseDTO updateACustomer(String maKh, CustomersRequestDTO customersRequestDTO);
 
+    void deleteACustomer(String maKh);
+
 }

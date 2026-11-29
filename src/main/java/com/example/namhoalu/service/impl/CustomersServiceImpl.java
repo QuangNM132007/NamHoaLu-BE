@@ -75,4 +75,11 @@ public class CustomersServiceImpl implements CustomersService {
         CustomersEntity updatedEntity = customersRepository.save(existingCustomerEntity);
         return fromCustomersEntityToCustomersResponseDTO(updatedEntity);
     }
+
+    @Override
+    public void deleteACustomer(String maKh) {
+        CustomersEntity customersEntity = customersRepository.findById(maKh).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + maKh));
+        customersRepository.deleteById(maKh);
+
+    }
 }
