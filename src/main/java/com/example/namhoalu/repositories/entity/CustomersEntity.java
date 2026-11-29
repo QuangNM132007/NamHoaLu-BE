@@ -1,0 +1,42 @@
+package com.example.namhoalu.repositories.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Getter
+@Setter
+@Table(name = "KHACHHANG")
+public class CustomersEntity {
+
+    @Id
+    @Column(name = "MaKH", length = 10, nullable = false)
+    private String maKh;
+
+    @Column(name = "TenKH", length = 150, nullable = false)
+    private String tenKh;
+
+    @Column(name = "DiaChi", length = 150)
+    private String diaChi;
+
+    @Column(name = "MST", length = 20)
+    private String mst;
+
+    @Column(name = "DienThoai", length = 50)
+    private String dienThoai;
+
+    @Column(name = "DaiDien", length = 50)
+    private String daiDien;
+
+    @Column(name = "CCCD", length = 20)
+    private String cccd;
+
+    @Column(name = "CreatedDate", nullable = false)
+    private LocalDateTime createdDate;
+}

@@ -1,0 +1,15 @@
+package com.example.namhoalu.service;
+
+
+import com.example.namhoalu.service.model.CustomersRequestDTO;
+import com.example.namhoalu.service.model.CustomersResponseDTO;
+
+import java.util.List;
+
+public interface CustomersService {
+
+
+    List<CustomersResponseDTO> findCustomersDynamic(CustomersRequestDTO customersRequestDTO);
+
+
+}
