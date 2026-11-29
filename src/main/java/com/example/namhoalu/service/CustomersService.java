@@ -13,4 +13,6 @@ public interface CustomersService {
 
     CustomersResponseDTO createANewCustomer(CustomersRequestDTO customersRequestDTO);
 
+    CustomersResponseDTO updateACustomer(String maKh, CustomersRequestDTO customersRequestDTO);
+
 }

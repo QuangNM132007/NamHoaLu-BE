@@ -1,6 +1,7 @@
 package com.example.namhoalu.globalexception;
 
 import com.example.namhoalu.globalexception.CustomsException.DuplicateResourceException;
+import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
 import com.example.namhoalu.globalexception.ErrorDTO.ErrorResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -57,5 +58,10 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(status).body(errorResponseDTO);
 
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleResourceNotFound(ResourceNotFoundException ex) {
+        return buildError(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 }

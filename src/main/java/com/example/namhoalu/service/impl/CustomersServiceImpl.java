@@ -1,6 +1,7 @@
 package com.example.namhoalu.service.impl;
 
 import com.example.namhoalu.globalexception.CustomsException.DuplicateResourceException;
+import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
 import com.example.namhoalu.repositories.CustomersRepository;
 import com.example.namhoalu.repositories.entity.CustomersEntity;
 import com.example.namhoalu.service.CustomersService;
@@ -52,5 +53,26 @@ public class CustomersServiceImpl implements CustomersService {
         CustomersResponseDTO customersResponseDTO = CustomersResponseDTO.builder().maKh(customersEntity.getMaKh().trim()).tenKh(customersEntity.getTenKh()).diaChi(customersEntity.getDiaChi()).mst(customersEntity.getMst().trim()).dienThoai(customersEntity.getDienThoai().trim()).daiDien(customersEntity.getDaiDien()).cccd(customersEntity.getCccd().trim()).createdDate(customersEntity.getCreatedDate()).build();
 
         return customersResponseDTO;
+    }
+
+    @Override
+    public CustomersResponseDTO updateACustomer(String maKh, CustomersRequestDTO customersRequestDTO) {
+        // 1. Lấy bản ghi gốc từ DB (đã chứa sẵn maKh và createdDate)
+        CustomersEntity existingCustomerEntity = customersRepository.findById(maKh.trim())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + maKh));
+
+        // 2. Chỉ cập nhật các thông tin thay đổi trên chính object cũ (KHÔNG dùng builder() tạo mới)
+        existingCustomerEntity.setTenKh(customersRequestDTO.getTenKh() != null ? customersRequestDTO.getTenKh().trim() : null);
+        existingCustomerEntity.setDiaChi(customersRequestDTO.getDiaChi() != null ? customersRequestDTO.getDiaChi().trim() : null);
+        existingCustomerEntity.setMst(customersRequestDTO.getMst() != null ? customersRequestDTO.getMst().trim() : null);
+        existingCustomerEntity.setDienThoai(customersRequestDTO.getDienThoai() != null ? customersRequestDTO.getDienThoai().trim() : null);
+        existingCustomerEntity.setDaiDien(customersRequestDTO.getDaiDien() != null ? customersRequestDTO.getDaiDien().trim() : null);
+        existingCustomerEntity.setCccd(customersRequestDTO.getCccd() != null ? customersRequestDTO.getCccd().trim() : null);
+        existingCustomerEntity.setCreatedDate(customersRequestDTO.getCreatedDate() != null ? customersRequestDTO.getCreatedDate() : null);
+        // Không đụng vào maKh
+
+        // 3. Lưu lại và trả về DTO
+        CustomersEntity updatedEntity = customersRepository.save(existingCustomerEntity);
+        return fromCustomersEntityToCustomersResponseDTO(updatedEntity);
     }
 }
