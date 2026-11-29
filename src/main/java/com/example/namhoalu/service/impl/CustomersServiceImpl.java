@@ -21,7 +21,7 @@ public class CustomersServiceImpl implements CustomersService {
     private CustomersRepository customersRepository;
 
     @Override
-    public List<CustomersResponseDTO> findCustomersDynamic(CustomersRequestDTO customersRequestDTO) {
+    public List<CustomersResponseDTO> getCustomersDynamic(CustomersRequestDTO customersRequestDTO) {
         List<CustomersEntity> customersEntities = customersRepository.findCustomersDynamic(customersRequestDTO);
 
         List<CustomersResponseDTO> customersResponseDTOList = new ArrayList<>();
@@ -81,5 +81,12 @@ public class CustomersServiceImpl implements CustomersService {
         CustomersEntity customersEntity = customersRepository.findById(maKh).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + maKh));
         customersRepository.deleteById(maKh);
 
+    }
+
+    @Override
+    public CustomersResponseDTO getACustomerDetail(String maKh) {
+        CustomersEntity customersEntity = customersRepository.findById(maKh).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + maKh));
+
+        return fromCustomersEntityToCustomersResponseDTO(customersEntity);
     }
 }

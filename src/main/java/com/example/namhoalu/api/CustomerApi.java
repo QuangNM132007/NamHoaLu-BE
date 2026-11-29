@@ -17,9 +17,15 @@ public class CustomerApi {
     private CustomersService customersService;
 
     @GetMapping("/api/customers")
-    public ResponseEntity<List<CustomersResponseDTO>> findCustomersDynamic(CustomersRequestDTO customersRequestDTO) {
-        List<CustomersResponseDTO> customersResponseDTOList = customersService.findCustomersDynamic(customersRequestDTO);
+    public ResponseEntity<List<CustomersResponseDTO>> getCustomersDynamic(CustomersRequestDTO customersRequestDTO) {
+        List<CustomersResponseDTO> customersResponseDTOList = customersService.getCustomersDynamic(customersRequestDTO);
         return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTOList);
+    }
+
+    @GetMapping("/api/customers/{maKh}")
+    public ResponseEntity<CustomersResponseDTO> getACustomerDetail(@PathVariable(name = "maKh") String maKh) {
+        CustomersResponseDTO customersResponseDTO = customersService.getACustomerDetail(maKh);
+        return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTO);
     }
 
     // @RequestBody dùng để lấy json từ fe truyền xuống. không dùng param trên url.

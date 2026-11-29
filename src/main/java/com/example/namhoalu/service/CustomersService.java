@@ -9,12 +9,14 @@ import java.util.List;
 public interface CustomersService {
 
 
-    List<CustomersResponseDTO> findCustomersDynamic(CustomersRequestDTO customersRequestDTO);
+    List<CustomersResponseDTO> getCustomersDynamic(CustomersRequestDTO customersRequestDTO);
 
     CustomersResponseDTO createANewCustomer(CustomersRequestDTO customersRequestDTO);
 
     CustomersResponseDTO updateACustomer(String maKh, CustomersRequestDTO customersRequestDTO);
 
     void deleteACustomer(String maKh);
+
+    CustomersResponseDTO getACustomerDetail(String maKh);
 
 }
