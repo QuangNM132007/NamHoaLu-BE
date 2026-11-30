@@ -3,13 +3,13 @@ package com.example.namhoalu.service;
 
 import com.example.namhoalu.service.model.CustomersRequestDTO;
 import com.example.namhoalu.service.model.CustomersResponseDTO;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface CustomersService {
 
 
-    List<CustomersResponseDTO> getCustomersDynamic(CustomersRequestDTO customersRequestDTO);
+    Page<CustomersResponseDTO> getCustomersDynamic(CustomersRequestDTO customersRequestDTO, Pageable pageable);
 
     CustomersResponseDTO createANewCustomer(CustomersRequestDTO customersRequestDTO);
 

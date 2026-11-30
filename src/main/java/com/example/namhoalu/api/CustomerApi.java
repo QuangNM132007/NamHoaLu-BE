@@ -5,11 +5,13 @@ import com.example.namhoalu.service.model.CustomersRequestDTO;
 import com.example.namhoalu.service.model.CustomersResponseDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 public class CustomerApi {
@@ -17,10 +19,13 @@ public class CustomerApi {
     private CustomersService customersService;
 
     @GetMapping("/api/customers")
-    public ResponseEntity<List<CustomersResponseDTO>> getCustomersDynamic(CustomersRequestDTO customersRequestDTO) {
-        List<CustomersResponseDTO> customersResponseDTOList = customersService.getCustomersDynamic(customersRequestDTO);
-        return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTOList);
+    public ResponseEntity<Page<CustomersResponseDTO>> getCustomersDynamic(CustomersRequestDTO customersRequestDTO, @PageableDefault(page = 0, size = 10, sort = "maKh", direction = Sort.Direction.ASC) Pageable pageable) {
+
+        Page<CustomersResponseDTO> customersResponseDTOPage = customersService.getCustomersDynamic(customersRequestDTO, pageable);
+
+        return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTOPage);
     }
+
 
     @GetMapping("/api/customers/{maKh}")
     public ResponseEntity<CustomersResponseDTO> getACustomerDetail(@PathVariable(name = "maKh") String maKh) {

@@ -9,6 +9,9 @@ import com.example.namhoalu.service.model.CustomersRequestDTO;
 import com.example.namhoalu.service.model.CustomersResponseDTO;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,16 +24,14 @@ public class CustomersServiceImpl implements CustomersService {
     private CustomersRepository customersRepository;
 
     @Override
-    public List<CustomersResponseDTO> getCustomersDynamic(CustomersRequestDTO customersRequestDTO) {
-        List<CustomersEntity> customersEntities = customersRepository.findCustomersDynamic(customersRequestDTO);
+    public Page<CustomersResponseDTO> getCustomersDynamic(CustomersRequestDTO customersRequestDTO, Pageable pageable) {
+        Page<CustomersEntity> page = customersRepository.getCustomersDynamic(customersRequestDTO, pageable);
 
         List<CustomersResponseDTO> customersResponseDTOList = new ArrayList<>();
-        for (CustomersEntity item : customersEntities) {
-            CustomersResponseDTO customersResponseDTO = CustomersResponseDTO.builder().maKh(item.getMaKh()).tenKh(item.getTenKh()).diaChi(item.getDiaChi()).mst(item.getMst()).dienThoai(item.getDienThoai()).daiDien(item.getDaiDien()).cccd(item.getCccd()).createdDate(item.getCreatedDate()).build();
-
-            customersResponseDTOList.add(customersResponseDTO);
+        for (CustomersEntity item : page.getContent()) {
+            customersResponseDTOList.add(fromCustomersEntityToCustomersResponseDTO(item));
         }
-        return customersResponseDTOList;
+        return new PageImpl<>(customersResponseDTOList, pageable, page.getTotalElements());
     }
 
     @Override
