@@ -63,6 +63,7 @@ public class CustomersServiceImpl implements CustomersService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + maKh));
 
         // 2. Chỉ cập nhật các thông tin thay đổi trên chính object cũ (KHÔNG dùng builder() tạo mới)
+        existingCustomerEntity.setMaKh(customersRequestDTO.getMaKh() != null ? customersRequestDTO.getMaKh() : null);
         existingCustomerEntity.setTenKh(customersRequestDTO.getTenKh() != null ? customersRequestDTO.getTenKh().trim() : null);
         existingCustomerEntity.setDiaChi(customersRequestDTO.getDiaChi() != null ? customersRequestDTO.getDiaChi().trim() : null);
         existingCustomerEntity.setMst(customersRequestDTO.getMst() != null ? customersRequestDTO.getMst().trim() : null);
