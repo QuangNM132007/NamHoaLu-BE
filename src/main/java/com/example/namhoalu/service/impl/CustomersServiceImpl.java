@@ -63,14 +63,16 @@ public class CustomersServiceImpl implements CustomersService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + maKh));
 
         // 2. Chỉ cập nhật các thông tin thay đổi trên chính object cũ (KHÔNG dùng builder() tạo mới)
-        existingCustomerEntity.setMaKh(customersRequestDTO.getMaKh() != null ? customersRequestDTO.getMaKh() : null);
-        existingCustomerEntity.setTenKh(customersRequestDTO.getTenKh() != null ? customersRequestDTO.getTenKh().trim() : null);
-        existingCustomerEntity.setDiaChi(customersRequestDTO.getDiaChi() != null ? customersRequestDTO.getDiaChi().trim() : null);
-        existingCustomerEntity.setMst(customersRequestDTO.getMst() != null ? customersRequestDTO.getMst().trim() : null);
-        existingCustomerEntity.setDienThoai(customersRequestDTO.getDienThoai() != null ? customersRequestDTO.getDienThoai().trim() : null);
-        existingCustomerEntity.setDaiDien(customersRequestDTO.getDaiDien() != null ? customersRequestDTO.getDaiDien().trim() : null);
-        existingCustomerEntity.setCccd(customersRequestDTO.getCccd() != null ? customersRequestDTO.getCccd().trim() : null);
-        existingCustomerEntity.setCreatedDate(customersRequestDTO.getCreatedDate() != null ? customersRequestDTO.getCreatedDate() : null);
+
+
+        existingCustomerEntity.setTenKh(customersRequestDTO.getTenKh().trim());
+        existingCustomerEntity.setDiaChi(customersRequestDTO.getDiaChi() != null ? customersRequestDTO.getDiaChi().trim() : "");
+        existingCustomerEntity.setMst(customersRequestDTO.getMst() != null ? customersRequestDTO.getMst().trim() : "");
+
+        existingCustomerEntity.setDienThoai(customersRequestDTO.getDienThoai() != null ? customersRequestDTO.getDienThoai().trim() : "");
+        existingCustomerEntity.setDaiDien(customersRequestDTO.getDaiDien() != null ? customersRequestDTO.getDaiDien().trim() : "");
+        existingCustomerEntity.setCccd(customersRequestDTO.getCccd() != null ? customersRequestDTO.getCccd().trim() : "");
+        existingCustomerEntity.setCreatedDate(customersRequestDTO.getCreatedDate());
         // Không đụng vào maKh
 
         // 3. Lưu lại và trả về DTO
