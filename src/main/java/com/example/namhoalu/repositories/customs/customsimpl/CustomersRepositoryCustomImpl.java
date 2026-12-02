@@ -26,26 +26,26 @@ public class CustomersRepositoryCustomImpl implements CustomersRepositoryCustom 
         StringBuilder where = new StringBuilder();
 
         if (StringUtils.hasText(customersRequestDTO.getMaKh())) {
-            where.append(" and MaKH like '%" + customersRequestDTO.getMaKh() + "%'");
+            where.append(" and MaKH like N'%" + customersRequestDTO.getMaKh() + "%'");
         }
         if (StringUtils.hasText(customersRequestDTO.getTenKh())) {
-            where.append(" and TenKH like '%" + customersRequestDTO.getTenKh() + "%'");
+            where.append(" and TenKH like N'%" + customersRequestDTO.getTenKh() + "%'");
         }
 
         if (StringUtils.hasText(customersRequestDTO.getDiaChi())) {
-            where.append(" and DiaChi like '%" + customersRequestDTO.getDiaChi() + "%'");
+            where.append(" and DiaChi like N'%" + customersRequestDTO.getDiaChi() + "%'");
         }
         if (StringUtils.hasText(customersRequestDTO.getMst())) {
-            where.append(" and MST like '%" + customersRequestDTO.getMst() + "%'");
+            where.append(" and MST like N'%" + customersRequestDTO.getMst() + "%'");
         }
         if (StringUtils.hasText(customersRequestDTO.getDienThoai())) {
-            where.append(" and DienThoai like '%" + customersRequestDTO.getDienThoai() + "%'");
+            where.append(" and DienThoai like N'%" + customersRequestDTO.getDienThoai() + "%'");
         }
         if (StringUtils.hasText(customersRequestDTO.getDaiDien())) {
-            where.append(" and DaiDien like '%" + customersRequestDTO.getDaiDien() + "%'");
+            where.append(" and DaiDien like N'%" + customersRequestDTO.getDaiDien() + "%'");
         }
         if (StringUtils.hasText(customersRequestDTO.getCccd())) {
-            where.append(" and CCCD like '%" + customersRequestDTO.getCccd() + "%'");
+            where.append(" and CCCD like N'%" + customersRequestDTO.getCccd() + "%'");
         }
         if (customersRequestDTO.getCreatedDate() != null) {
             where.append(" and CreatedDate like '%" + customersRequestDTO.getCreatedDate() + "%'");
