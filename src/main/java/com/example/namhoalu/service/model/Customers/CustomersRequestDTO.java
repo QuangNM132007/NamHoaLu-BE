@@ -1,17 +1,13 @@
-package com.example.namhoalu.service.model;
+package com.example.namhoalu.service.model.Customers;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.*;
-
-import java.time.LocalDateTime;
+import lombok.Getter;
+import lombok.Setter;
 
 @Getter
 @Setter
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
+
 public class CustomersRequestDTO {
 
     @NotBlank(message = "Mã khách hàng không được để trống")
@@ -37,6 +33,5 @@ public class CustomersRequestDTO {
     @Size(max = 20, message = "CCCD tối đa 20 ký tự")
     private String cccd;
 
-    @NotNull(message = "Ngày khởi tạo không được để trống")
-    private LocalDateTime createdDate;
+
 }

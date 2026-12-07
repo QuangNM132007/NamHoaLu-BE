@@ -5,14 +5,16 @@ import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundExc
 import com.example.namhoalu.repositories.CustomersRepository;
 import com.example.namhoalu.repositories.entity.CustomersEntity;
 import com.example.namhoalu.service.CustomersService;
-import com.example.namhoalu.service.model.CustomersRequestDTO;
-import com.example.namhoalu.service.model.CustomersResponseDTO;
+import com.example.namhoalu.service.model.Customers.CustomersRequestDTO;
+import com.example.namhoalu.service.model.Customers.CustomersResponseDTO;
+import com.example.namhoalu.service.model.Customers.CustomersSearchRequestDTO;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,8 +26,8 @@ public class CustomersServiceImpl implements CustomersService {
     private CustomersRepository customersRepository;
 
     @Override
-    public Page<CustomersResponseDTO> getCustomersDynamic(CustomersRequestDTO customersRequestDTO, Pageable pageable) {
-        Page<CustomersEntity> page = customersRepository.getCustomersDynamic(customersRequestDTO, pageable);
+    public Page<CustomersResponseDTO> getCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable) {
+        Page<CustomersEntity> page = customersRepository.getCustomersDynamic(customersSearchRequestDTO, pageable);
 
         List<CustomersResponseDTO> customersResponseDTOList = new ArrayList<>();
         for (CustomersEntity item : page.getContent()) {
@@ -42,7 +44,7 @@ public class CustomersServiceImpl implements CustomersService {
             throw new DuplicateResourceException("Mã khách hàng '" + maKh + "' đã tồn tại");
         }
 
-        CustomersEntity customersEntity = CustomersEntity.builder().maKh(customersRequestDTO.getMaKh().trim()).tenKh(customersRequestDTO.getTenKh()).diaChi(customersRequestDTO.getDiaChi()).mst(customersRequestDTO.getMst().trim()).dienThoai(customersRequestDTO.getDienThoai().trim()).daiDien(customersRequestDTO.getDaiDien()).cccd(customersRequestDTO.getCccd().trim()).createdDate(customersRequestDTO.getCreatedDate()).build();
+        CustomersEntity customersEntity = CustomersEntity.builder().maKh(customersRequestDTO.getMaKh().trim()).tenKh(customersRequestDTO.getTenKh()).diaChi(customersRequestDTO.getDiaChi()).mst(customersRequestDTO.getMst().trim()).dienThoai(customersRequestDTO.getDienThoai().trim()).daiDien(customersRequestDTO.getDaiDien()).cccd(customersRequestDTO.getCccd().trim()).build();
 
         CustomersResponseDTO customersResponseDTO = fromCustomersEntityToCustomersResponseDTO(customersEntity);
 
@@ -66,13 +68,13 @@ public class CustomersServiceImpl implements CustomersService {
 
 
         existingCustomerEntity.setTenKh(customersRequestDTO.getTenKh().trim());
-        existingCustomerEntity.setDiaChi(customersRequestDTO.getDiaChi() != null ? customersRequestDTO.getDiaChi().trim() : "");
-        existingCustomerEntity.setMst(customersRequestDTO.getMst() != null ? customersRequestDTO.getMst().trim() : "");
+        existingCustomerEntity.setDiaChi(StringUtils.hasText(customersRequestDTO.getDiaChi()) ? customersRequestDTO.getDiaChi().trim() : "");
+        existingCustomerEntity.setMst(StringUtils.hasText(customersRequestDTO.getMst()) ? customersRequestDTO.getMst().trim() : "");
 
-        existingCustomerEntity.setDienThoai(customersRequestDTO.getDienThoai() != null ? customersRequestDTO.getDienThoai().trim() : "");
-        existingCustomerEntity.setDaiDien(customersRequestDTO.getDaiDien() != null ? customersRequestDTO.getDaiDien().trim() : "");
-        existingCustomerEntity.setCccd(customersRequestDTO.getCccd() != null ? customersRequestDTO.getCccd().trim() : "");
-        existingCustomerEntity.setCreatedDate(customersRequestDTO.getCreatedDate());
+        existingCustomerEntity.setDienThoai(StringUtils.hasText(customersRequestDTO.getDienThoai()) ? customersRequestDTO.getDienThoai().trim() : "");
+        existingCustomerEntity.setDaiDien(StringUtils.hasText(customersRequestDTO.getDaiDien()) ? customersRequestDTO.getDaiDien().trim() : "");
+        existingCustomerEntity.setCccd(StringUtils.hasText(customersRequestDTO.getCccd()) ? customersRequestDTO.getCccd().trim() : "");
+
         // Không đụng vào maKh
 
         // 3. Lưu lại và trả về DTO

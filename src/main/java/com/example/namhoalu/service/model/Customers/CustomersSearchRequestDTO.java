@@ -1,0 +1,17 @@
+package com.example.namhoalu.service.model.Customers;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class CustomersSearchRequestDTO {
+    private String maKh;
+    private String tenKh;
+    private String diaChi;
+    private String mst;
+    private String dienThoai;
+    private String daiDien;
+    private String cccd;
+
+}

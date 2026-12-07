@@ -1,15 +1,16 @@
 package com.example.namhoalu.service;
 
 
-import com.example.namhoalu.service.model.CustomersRequestDTO;
-import com.example.namhoalu.service.model.CustomersResponseDTO;
+import com.example.namhoalu.service.model.Customers.CustomersRequestDTO;
+import com.example.namhoalu.service.model.Customers.CustomersResponseDTO;
+import com.example.namhoalu.service.model.Customers.CustomersSearchRequestDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface CustomersService {
 
 
-    Page<CustomersResponseDTO> getCustomersDynamic(CustomersRequestDTO customersRequestDTO, Pageable pageable);
+    Page<CustomersResponseDTO> getCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable);
 
     CustomersResponseDTO createANewCustomer(CustomersRequestDTO customersRequestDTO);
 

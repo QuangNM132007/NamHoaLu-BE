@@ -1,4 +1,4 @@
-package com.example.namhoalu.service.model;
+package com.example.namhoalu.service.model.Customers;
 
 import lombok.*;
 

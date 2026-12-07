@@ -2,7 +2,7 @@ package com.example.namhoalu.repositories.customs.customsimpl;
 
 import com.example.namhoalu.repositories.customs.CustomersRepositoryCustom;
 import com.example.namhoalu.repositories.entity.CustomersEntity;
-import com.example.namhoalu.service.model.CustomersRequestDTO;
+import com.example.namhoalu.service.model.Customers.CustomersSearchRequestDTO;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
@@ -21,34 +21,31 @@ public class CustomersRepositoryCustomImpl implements CustomersRepositoryCustom 
     private EntityManager em;
 
     @Override
-    public Page<CustomersEntity> getCustomersDynamic(CustomersRequestDTO customersRequestDTO, Pageable pageable) {
+    public Page<CustomersEntity> getCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable) {
         StringBuilder sql = new StringBuilder("select KHACHHANG.* from KHACHHANG where 1=1");
         StringBuilder where = new StringBuilder();
 
-        if (StringUtils.hasText(customersRequestDTO.getMaKh())) {
-            where.append(" and MaKH like N'%" + customersRequestDTO.getMaKh() + "%'");
+        if (StringUtils.hasText(customersSearchRequestDTO.getMaKh())) {
+            where.append(" and MaKH like N'%" + customersSearchRequestDTO.getMaKh() + "%'");
         }
-        if (StringUtils.hasText(customersRequestDTO.getTenKh())) {
-            where.append(" and TenKH like N'%" + customersRequestDTO.getTenKh() + "%'");
+        if (StringUtils.hasText(customersSearchRequestDTO.getTenKh())) {
+            where.append(" and TenKH like N'%" + customersSearchRequestDTO.getTenKh() + "%'");
         }
 
-        if (StringUtils.hasText(customersRequestDTO.getDiaChi())) {
-            where.append(" and DiaChi like N'%" + customersRequestDTO.getDiaChi() + "%'");
+        if (StringUtils.hasText(customersSearchRequestDTO.getDiaChi())) {
+            where.append(" and DiaChi like N'%" + customersSearchRequestDTO.getDiaChi() + "%'");
         }
-        if (StringUtils.hasText(customersRequestDTO.getMst())) {
-            where.append(" and MST like N'%" + customersRequestDTO.getMst() + "%'");
+        if (StringUtils.hasText(customersSearchRequestDTO.getMst())) {
+            where.append(" and MST like N'%" + customersSearchRequestDTO.getMst() + "%'");
         }
-        if (StringUtils.hasText(customersRequestDTO.getDienThoai())) {
-            where.append(" and DienThoai like N'%" + customersRequestDTO.getDienThoai() + "%'");
+        if (StringUtils.hasText(customersSearchRequestDTO.getDienThoai())) {
+            where.append(" and DienThoai like N'%" + customersSearchRequestDTO.getDienThoai() + "%'");
         }
-        if (StringUtils.hasText(customersRequestDTO.getDaiDien())) {
-            where.append(" and DaiDien like N'%" + customersRequestDTO.getDaiDien() + "%'");
+        if (StringUtils.hasText(customersSearchRequestDTO.getDaiDien())) {
+            where.append(" and DaiDien like N'%" + customersSearchRequestDTO.getDaiDien() + "%'");
         }
-        if (StringUtils.hasText(customersRequestDTO.getCccd())) {
-            where.append(" and CCCD like N'%" + customersRequestDTO.getCccd() + "%'");
-        }
-        if (customersRequestDTO.getCreatedDate() != null) {
-            where.append(" and CreatedDate like '%" + customersRequestDTO.getCreatedDate() + "%'");
+        if (StringUtils.hasText(customersSearchRequestDTO.getCccd())) {
+            where.append(" and CCCD like N'%" + customersSearchRequestDTO.getCccd() + "%'");
         }
 
 

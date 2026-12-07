@@ -1,8 +1,9 @@
 package com.example.namhoalu.api;
 
 import com.example.namhoalu.service.CustomersService;
-import com.example.namhoalu.service.model.CustomersRequestDTO;
-import com.example.namhoalu.service.model.CustomersResponseDTO;
+import com.example.namhoalu.service.model.Customers.CustomersRequestDTO;
+import com.example.namhoalu.service.model.Customers.CustomersResponseDTO;
+import com.example.namhoalu.service.model.Customers.CustomersSearchRequestDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -19,9 +20,9 @@ public class CustomerApi {
     private CustomersService customersService;
 
     @GetMapping("/api/customers")
-    public ResponseEntity<Page<CustomersResponseDTO>> getCustomersDynamic(CustomersRequestDTO customersRequestDTO, @PageableDefault(page = 0, size = 10, sort = "maKh", direction = Sort.Direction.ASC) Pageable pageable) {
+    public ResponseEntity<Page<CustomersResponseDTO>> getCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, @PageableDefault(page = 0, size = 10, sort = "maKh", direction = Sort.Direction.ASC) Pageable pageable) {
 
-        Page<CustomersResponseDTO> customersResponseDTOPage = customersService.getCustomersDynamic(customersRequestDTO, pageable);
+        Page<CustomersResponseDTO> customersResponseDTOPage = customersService.getCustomersDynamic(customersSearchRequestDTO, pageable);
 
         return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTOPage);
     }

@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -39,6 +40,7 @@ public class CustomersEntity {
     @Column(name = "CCCD", length = 20)
     private String cccd;
 
+    @CreationTimestamp
     @Column(name = "CreatedDate", nullable = false)
     private LocalDateTime createdDate;
 }
