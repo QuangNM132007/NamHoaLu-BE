@@ -16,9 +16,10 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        UsersEntity user = usersRepository.findByEmail(email)
+        String normalizedEmail = email.trim().toLowerCase();
+        UsersEntity user = usersRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new UsernameNotFoundException(
-                        "Không tìm thấy user với email: " + email
+                        "Không tìm thấy user với email: " + normalizedEmail
                 ));
 
         return new CustomUserDetails(user);

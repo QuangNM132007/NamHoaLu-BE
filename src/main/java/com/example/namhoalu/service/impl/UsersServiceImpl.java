@@ -1,14 +1,13 @@
 package com.example.namhoalu.service.impl;
 
+import com.example.namhoalu.globalexception.CustomsException.BadRequestException;
 import com.example.namhoalu.globalexception.CustomsException.DuplicateResourceException;
 import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
 import com.example.namhoalu.repositories.UsersRepository;
 import com.example.namhoalu.repositories.entity.UsersEntity;
+import com.example.namhoalu.security.CustomUserDetails;
 import com.example.namhoalu.service.UsersService;
-import com.example.namhoalu.service.model.Users.UsersRequestDTO;
-import com.example.namhoalu.service.model.Users.UsersResponseDTO;
-import com.example.namhoalu.service.model.Users.UsersSearchRequestDTO;
-import com.example.namhoalu.service.model.Users.UsersSelfUpdateDTO;
+import com.example.namhoalu.service.model.Users.*;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,8 +16,6 @@ import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
-
-// Import thêm ở đầu file UsersServiceImpl.java:
 
 @Service
 @Transactional
@@ -55,9 +52,14 @@ public class UsersServiceImpl implements UsersService {
             throw new DuplicateResourceException("Email vừa nhập đã được sử dụng, vui lòng chọn email khác!");
         }
 
-        UsersEntity usersEntity = UsersEntity.builder().username(usersRequestDTO.getUsername().trim()).password(passwordEncoder.encode(usersRequestDTO.getPassword().trim())).role(usersRequestDTO.getRole().trim().toUpperCase()).fullName(StringUtils.hasText(usersRequestDTO.getFullName()) ? usersRequestDTO.getFullName().trim() : "")
+        UsersEntity usersEntity = UsersEntity.builder()
+                .username(usersRequestDTO.getUsername().trim())
+                .password(passwordEncoder.encode(usersRequestDTO.getPassword().trim()))
+                .role(usersRequestDTO.getRole().trim().toUpperCase())
+                .fullName(StringUtils.hasText(usersRequestDTO.getFullName()) ? usersRequestDTO.getFullName().trim() : "")
                 .email(email)
-                .phone(StringUtils.hasText(usersRequestDTO.getPhone()) ? usersRequestDTO.getPhone().trim() : "").build();
+                .phone(StringUtils.hasText(usersRequestDTO.getPhone()) ? usersRequestDTO.getPhone().trim() : "")
+                .build();
         UsersEntity savedUser = usersRepository.save(usersEntity);
         UsersResponseDTO usersResponseDTO = fromUsersEntityToUsersResponseDTO(savedUser);
 
@@ -68,12 +70,9 @@ public class UsersServiceImpl implements UsersService {
         UsersEntity usersEntity = usersRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + id));
 
-
         usersEntity.setUsername(usersRequestDTO.getUsername().trim());
         usersEntity.setPassword(passwordEncoder.encode(usersRequestDTO.getPassword().trim()));
-
         usersEntity.setRole(usersRequestDTO.getRole().trim().toUpperCase());
-
         usersEntity.setFullName(StringUtils.hasText(usersRequestDTO.getFullName()) ? usersRequestDTO.getFullName().trim() : "");
 
         String email = usersRequestDTO.getEmail().trim().toLowerCase();
@@ -96,9 +95,9 @@ public class UsersServiceImpl implements UsersService {
         UsersEntity usersEntity = usersRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + id));
 
         usersEntity.setUsername(usersSelfUpdateDTO.getUsername().trim());
-        usersEntity.setPassword(passwordEncoder.encode(usersSelfUpdateDTO.getPassword().trim()));
-        usersEntity.setFullName(StringUtils.hasText(usersSelfUpdateDTO.getFullName()) ? usersSelfUpdateDTO.getFullName() : "");
-        String email = usersSelfUpdateDTO.getEmail().trim();
+        usersEntity.setFullName(StringUtils.hasText(usersSelfUpdateDTO.getFullName()) ? usersSelfUpdateDTO.getFullName().trim() : "");
+
+        String email = usersSelfUpdateDTO.getEmail().trim().toLowerCase();
         if (!email.equalsIgnoreCase(usersEntity.getEmail()) && usersRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("Email vừa nhập đã được sử dụng, vui lòng chọn email khác!");
         }
@@ -107,6 +106,28 @@ public class UsersServiceImpl implements UsersService {
 
         usersRepository.save(usersEntity);
         return fromUsersEntityToUsersResponseDTO(usersEntity);
+    }
 
+    public void changeMyPassword(CustomUserDetails currentUser, UsersRequestPasswordDTO usersRequestPasswordDTO) {
+        UsersEntity usersEntity = usersRepository.findById(currentUser.getId()).orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + currentUser.getId()));
+
+        String oldPasword = usersRequestPasswordDTO.getOldPassword().trim();
+        String newPassword = usersRequestPasswordDTO.getNewPassword().trim();
+        String retypedPassword = usersRequestPasswordDTO.getRetypedPassword().trim();
+
+        if (!newPassword.equals(retypedPassword)) {
+            throw new BadRequestException("Mật khẩu nhập lại không khớp với mật khẩu mới");
+        }
+
+        if (!passwordEncoder.matches(oldPasword, usersEntity.getPassword())) {
+            throw new BadRequestException("Mật khẩu hiện tại không chính xác");
+        }
+
+        if (newPassword.equals(oldPasword)) {
+            throw new BadRequestException("Mật khẩu mới không được trùng với mật khẩu hiện tại");
+        }
+
+        usersEntity.setPassword(passwordEncoder.encode(newPassword));
+        usersRepository.save(usersEntity);
     }
 }

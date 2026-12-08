@@ -44,33 +44,44 @@ public class CustomersServiceImpl implements CustomersService {
             throw new DuplicateResourceException("Mã khách hàng '" + maKh + "' đã tồn tại");
         }
 
-        CustomersEntity customersEntity = CustomersEntity.builder().maKh(customersRequestDTO.getMaKh().trim()).tenKh(customersRequestDTO.getTenKh()).diaChi(customersRequestDTO.getDiaChi()).mst(customersRequestDTO.getMst().trim()).dienThoai(customersRequestDTO.getDienThoai().trim()).daiDien(customersRequestDTO.getDaiDien()).cccd(customersRequestDTO.getCccd().trim()).build();
+        CustomersEntity customersEntity = CustomersEntity.builder()
+                .maKh(maKh)
+                .tenKh(customersRequestDTO.getTenKh().trim())
+                .diaChi(StringUtils.hasText(customersRequestDTO.getDiaChi()) ? customersRequestDTO.getDiaChi().trim() : "")
+                .mst(StringUtils.hasText(customersRequestDTO.getMst()) ? customersRequestDTO.getMst().trim() : "")
+                .dienThoai(StringUtils.hasText(customersRequestDTO.getDienThoai()) ? customersRequestDTO.getDienThoai().trim() : "")
+                .daiDien(StringUtils.hasText(customersRequestDTO.getDaiDien()) ? customersRequestDTO.getDaiDien().trim() : "")
+                .cccd(StringUtils.hasText(customersRequestDTO.getCccd()) ? customersRequestDTO.getCccd().trim() : "")
+                .build();
 
-        CustomersResponseDTO customersResponseDTO = fromCustomersEntityToCustomersResponseDTO(customersEntity);
-
-        customersRepository.save(customersEntity);
-        return customersResponseDTO;
+        CustomersEntity savedEntity = customersRepository.save(customersEntity);
+        return fromCustomersEntityToCustomersResponseDTO(savedEntity);
     }
 
     private CustomersResponseDTO fromCustomersEntityToCustomersResponseDTO(CustomersEntity customersEntity) {
-        CustomersResponseDTO customersResponseDTO = CustomersResponseDTO.builder().maKh(customersEntity.getMaKh().trim()).tenKh(customersEntity.getTenKh()).diaChi(customersEntity.getDiaChi()).mst(customersEntity.getMst().trim()).dienThoai(customersEntity.getDienThoai().trim()).daiDien(customersEntity.getDaiDien()).cccd(customersEntity.getCccd().trim()).createdDate(customersEntity.getCreatedDate()).build();
-
-        return customersResponseDTO;
+        return CustomersResponseDTO.builder()
+                .maKh(customersEntity.getMaKh() != null ? customersEntity.getMaKh().trim() : null)
+                .tenKh(customersEntity.getTenKh() != null ? customersEntity.getTenKh().trim() : null)
+                .diaChi(customersEntity.getDiaChi() != null ? customersEntity.getDiaChi().trim() : null)
+                .mst(customersEntity.getMst() != null ? customersEntity.getMst().trim() : null)
+                .dienThoai(customersEntity.getDienThoai() != null ? customersEntity.getDienThoai().trim() : null)
+                .daiDien(customersEntity.getDaiDien() != null ? customersEntity.getDaiDien().trim() : null)
+                .cccd(customersEntity.getCccd() != null ? customersEntity.getCccd().trim() : null)
+                .createdDate(customersEntity.getCreatedDate())
+                .build();
     }
 
     @Override
     public CustomersResponseDTO updateACustomer(String maKh, CustomersRequestDTO customersRequestDTO) {
+        String trimmedMaKh = maKh.trim();
         // 1. Lấy bản ghi gốc từ DB (đã chứa sẵn maKh và createdDate)
-        CustomersEntity existingCustomerEntity = customersRepository.findById(maKh.trim())
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + maKh));
+        CustomersEntity existingCustomerEntity = customersRepository.findById(trimmedMaKh)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + trimmedMaKh));
 
         // 2. Chỉ cập nhật các thông tin thay đổi trên chính object cũ (KHÔNG dùng builder() tạo mới)
-
-
         existingCustomerEntity.setTenKh(customersRequestDTO.getTenKh().trim());
         existingCustomerEntity.setDiaChi(StringUtils.hasText(customersRequestDTO.getDiaChi()) ? customersRequestDTO.getDiaChi().trim() : "");
         existingCustomerEntity.setMst(StringUtils.hasText(customersRequestDTO.getMst()) ? customersRequestDTO.getMst().trim() : "");
-
         existingCustomerEntity.setDienThoai(StringUtils.hasText(customersRequestDTO.getDienThoai()) ? customersRequestDTO.getDienThoai().trim() : "");
         existingCustomerEntity.setDaiDien(StringUtils.hasText(customersRequestDTO.getDaiDien()) ? customersRequestDTO.getDaiDien().trim() : "");
         existingCustomerEntity.setCccd(StringUtils.hasText(customersRequestDTO.getCccd()) ? customersRequestDTO.getCccd().trim() : "");
@@ -84,14 +95,17 @@ public class CustomersServiceImpl implements CustomersService {
 
     @Override
     public void deleteACustomer(String maKh) {
-        CustomersEntity customersEntity = customersRepository.findById(maKh).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + maKh));
-        customersRepository.deleteById(maKh);
-
+        String trimmedMaKh = maKh.trim();
+        CustomersEntity customersEntity = customersRepository.findById(trimmedMaKh)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + trimmedMaKh));
+        customersRepository.deleteById(trimmedMaKh);
     }
 
     @Override
     public CustomersResponseDTO getACustomerDetail(String maKh) {
-        CustomersEntity customersEntity = customersRepository.findById(maKh).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + maKh));
+        String trimmedMaKh = maKh.trim();
+        CustomersEntity customersEntity = customersRepository.findById(trimmedMaKh)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + trimmedMaKh));
 
         return fromCustomersEntityToCustomersResponseDTO(customersEntity);
     }

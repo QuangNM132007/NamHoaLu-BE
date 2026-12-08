@@ -20,19 +20,19 @@ public class UsersRepositoryCustomImpl implements UsersRepositoryCustom {
         StringBuilder where = new StringBuilder();
 
         if (StringUtils.hasText(usersSearchRequestDTO.getUsername())) {
-            where.append(" and username like '% " + usersSearchRequestDTO.getUsername() + "%'");
+            where.append(" and username like '%" + usersSearchRequestDTO.getUsername().trim() + "%'");
         }
         if (StringUtils.hasText(usersSearchRequestDTO.getRole())) {
-            where.append(" and role like '% " + usersSearchRequestDTO.getRole() + "%'");
+            where.append(" and role like '%" + usersSearchRequestDTO.getRole().trim().toUpperCase() + "%'");
         }
         if (StringUtils.hasText(usersSearchRequestDTO.getFullName())) {
-            where.append(" and full_name like '%  " + usersSearchRequestDTO.getFullName() + "%'");
+            where.append(" and full_name like '%" + usersSearchRequestDTO.getFullName().trim() + "%'");
         }
         if (StringUtils.hasText(usersSearchRequestDTO.getEmail())) {
-            where.append(" and email like '%  " + usersSearchRequestDTO.getEmail() + "%'");
+            where.append(" and email like '%" + usersSearchRequestDTO.getEmail().trim().toLowerCase() + "%'");
         }
         if (StringUtils.hasText(usersSearchRequestDTO.getPhone())) {
-            where.append(" and phone like '%  " + usersSearchRequestDTO.getPhone() + "%'");
+            where.append(" and phone like '%" + usersSearchRequestDTO.getPhone().trim() + "%'");
         }
         sql.append(where);
         return em.createNativeQuery(sql.toString(), UsersEntity.class).getResultList();

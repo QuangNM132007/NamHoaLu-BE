@@ -26,26 +26,26 @@ public class CustomersRepositoryCustomImpl implements CustomersRepositoryCustom 
         StringBuilder where = new StringBuilder();
 
         if (StringUtils.hasText(customersSearchRequestDTO.getMaKh())) {
-            where.append(" and MaKH like N'%" + customersSearchRequestDTO.getMaKh() + "%'");
+            where.append(" and MaKH like N'%" + customersSearchRequestDTO.getMaKh().trim() + "%'");
         }
         if (StringUtils.hasText(customersSearchRequestDTO.getTenKh())) {
-            where.append(" and TenKH like N'%" + customersSearchRequestDTO.getTenKh() + "%'");
+            where.append(" and TenKH like N'%" + customersSearchRequestDTO.getTenKh().trim() + "%'");
         }
 
         if (StringUtils.hasText(customersSearchRequestDTO.getDiaChi())) {
-            where.append(" and DiaChi like N'%" + customersSearchRequestDTO.getDiaChi() + "%'");
+            where.append(" and DiaChi like N'%" + customersSearchRequestDTO.getDiaChi().trim() + "%'");
         }
         if (StringUtils.hasText(customersSearchRequestDTO.getMst())) {
-            where.append(" and MST like N'%" + customersSearchRequestDTO.getMst() + "%'");
+            where.append(" and MST like N'%" + customersSearchRequestDTO.getMst().trim() + "%'");
         }
         if (StringUtils.hasText(customersSearchRequestDTO.getDienThoai())) {
-            where.append(" and DienThoai like N'%" + customersSearchRequestDTO.getDienThoai() + "%'");
+            where.append(" and DienThoai like N'%" + customersSearchRequestDTO.getDienThoai().trim() + "%'");
         }
         if (StringUtils.hasText(customersSearchRequestDTO.getDaiDien())) {
-            where.append(" and DaiDien like N'%" + customersSearchRequestDTO.getDaiDien() + "%'");
+            where.append(" and DaiDien like N'%" + customersSearchRequestDTO.getDaiDien().trim() + "%'");
         }
         if (StringUtils.hasText(customersSearchRequestDTO.getCccd())) {
-            where.append(" and CCCD like N'%" + customersSearchRequestDTO.getCccd() + "%'");
+            where.append(" and CCCD like N'%" + customersSearchRequestDTO.getCccd().trim() + "%'");
         }
 
 

@@ -5,7 +5,6 @@ import com.example.namhoalu.security.handler.CustomAuthenticationEntryPoint;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -52,10 +51,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // [SỬA] Thêm các endpoint public (login, register, swagger, public GET...)
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/users/me/**").authenticated()
                         // [SỬA] Thêm các endpoint phân quyền theo role
-                        .requestMatchers(HttpMethod.PUT, "/api/users/me/*").authenticated()
-                        .requestMatchers("/api/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/customers/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/users/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/customers/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

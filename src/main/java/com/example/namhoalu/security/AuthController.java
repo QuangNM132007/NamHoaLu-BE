@@ -40,7 +40,7 @@ public class AuthController {
         UsersEntity user = UsersEntity.builder()
                 .username(email) // hoặc lấy từ request nếu có field riêng
                 .email(email)
-                .password(passwordEncoder.encode(request.password()))
+                .password(passwordEncoder.encode(request.password().trim()))
                 .role("USER")
                 .build();
 
@@ -52,7 +52,7 @@ public class AuthController {
     public ResponseEntity<?> login(@Valid @RequestBody AuthRequest request) {
         String email = request.email().trim().toLowerCase();
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, request.password())
+                new UsernamePasswordAuthenticationToken(email, request.password().trim())
         );
 
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();

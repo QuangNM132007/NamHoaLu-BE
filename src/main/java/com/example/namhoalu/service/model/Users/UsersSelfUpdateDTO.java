@@ -13,11 +13,7 @@ public class UsersSelfUpdateDTO {
     @Size(max = 255, message = "Username không được vượt quá 255 ký tự")
     private String username;
 
-    @NotBlank(message = "Password không được để trống")
-    @Size(max = 255, message = "Password không được vượt quá 255 ký tự")
-    private String password;
-    
-
+   
     @Size(max = 255, message = "Full name không được vượt quá 255 ký tự")
     private String fullName;
 
