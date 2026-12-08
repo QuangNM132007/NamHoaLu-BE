@@ -50,6 +50,11 @@ public class SecurityConfig {
                         ))
                 .authorizeHttpRequests(auth -> auth
                         // [SỬA] Thêm các endpoint public (login, register, swagger, public GET...)
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/users/me/**").authenticated()
                         // [SỬA] Thêm các endpoint phân quyền theo role
