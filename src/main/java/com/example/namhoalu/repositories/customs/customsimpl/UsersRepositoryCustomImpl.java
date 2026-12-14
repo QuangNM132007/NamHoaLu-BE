@@ -2,7 +2,7 @@ package com.example.namhoalu.repositories.customs.customsimpl;
 
 import com.example.namhoalu.repositories.customs.UsersRepositoryCustom;
 import com.example.namhoalu.repositories.entity.UsersEntity;
-import com.example.namhoalu.service.model.Users.UsersSearchRequestDTO;
+import com.example.namhoalu.service.model.users.UsersSearchRequestDTO;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;

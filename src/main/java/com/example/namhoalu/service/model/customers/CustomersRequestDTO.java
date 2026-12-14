@@ -1,4 +1,4 @@
-package com.example.namhoalu.service.model.Customers;
+package com.example.namhoalu.service.model.customers;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

@@ -2,7 +2,7 @@ package com.example.namhoalu.repositories.customs.customsimpl;
 
 import com.example.namhoalu.repositories.customs.CustomersRepositoryCustom;
 import com.example.namhoalu.repositories.entity.CustomersEntity;
-import com.example.namhoalu.service.model.Customers.CustomersSearchRequestDTO;
+import com.example.namhoalu.service.model.customers.CustomersSearchRequestDTO;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;

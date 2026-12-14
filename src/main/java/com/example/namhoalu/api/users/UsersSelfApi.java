@@ -2,9 +2,9 @@ package com.example.namhoalu.api.users;
 
 import com.example.namhoalu.security.CustomUserDetails;
 import com.example.namhoalu.service.UsersService;
-import com.example.namhoalu.service.model.Users.UsersRequestPasswordDTO;
-import com.example.namhoalu.service.model.Users.UsersResponseDTO;
-import com.example.namhoalu.service.model.Users.UsersSelfUpdateDTO;
+import com.example.namhoalu.service.model.users.UsersRequestPasswordDTO;
+import com.example.namhoalu.service.model.users.UsersResponseDTO;
+import com.example.namhoalu.service.model.users.UsersSelfUpdateDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -39,4 +39,6 @@ public class UsersSelfApi {
         usersService.changeMyPassword(currentUser, usersRequestPasswordDTO);
         return ResponseEntity.ok(Map.of("message", "Đổi mật khẩu thành công"));
     }
+
+   
 }

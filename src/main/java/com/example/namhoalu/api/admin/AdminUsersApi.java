@@ -1,9 +1,9 @@
 package com.example.namhoalu.api.admin;
 
 import com.example.namhoalu.service.UsersService;
-import com.example.namhoalu.service.model.Users.UsersRequestDTO;
-import com.example.namhoalu.service.model.Users.UsersResponseDTO;
-import com.example.namhoalu.service.model.Users.UsersSearchRequestDTO;
+import com.example.namhoalu.service.model.users.UsersRequestDTO;
+import com.example.namhoalu.service.model.users.UsersResponseDTO;
+import com.example.namhoalu.service.model.users.UsersSearchRequestDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

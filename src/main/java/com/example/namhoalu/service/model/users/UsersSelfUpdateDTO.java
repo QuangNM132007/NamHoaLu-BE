@@ -1,4 +1,4 @@
-package com.example.namhoalu.service.model.Users;
+package com.example.namhoalu.service.model.users;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -13,7 +13,7 @@ public class UsersSelfUpdateDTO {
     @Size(max = 255, message = "Username không được vượt quá 255 ký tự")
     private String username;
 
-   
+
     @Size(max = 255, message = "Full name không được vượt quá 255 ký tự")
     private String fullName;
 

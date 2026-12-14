@@ -1,7 +1,7 @@
 package com.example.namhoalu.service;
 
 import com.example.namhoalu.security.CustomUserDetails;
-import com.example.namhoalu.service.model.Users.*;
+import com.example.namhoalu.service.model.users.*;
 
 import java.util.List;
 

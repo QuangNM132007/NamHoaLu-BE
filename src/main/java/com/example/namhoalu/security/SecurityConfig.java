@@ -58,8 +58,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/users/me/**").authenticated()
                         // [SỬA] Thêm các endpoint phân quyền theo role
-                        .requestMatchers("/api/admin/users/**").hasRole("ADMIN")
-                        .requestMatchers("/api/admin/customers/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/").hasRole("ADMIN")
+                        
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

@@ -8,7 +8,7 @@ import com.example.namhoalu.repositories.UsersRepository;
 import com.example.namhoalu.repositories.entity.UsersEntity;
 import com.example.namhoalu.security.CustomUserDetails;
 import com.example.namhoalu.service.UsersService;
-import com.example.namhoalu.service.model.Users.*;
+import com.example.namhoalu.service.model.users.*;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
