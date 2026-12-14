@@ -2,6 +2,7 @@ package com.example.namhoalu.service.impl;
 
 import com.example.namhoalu.globalexception.CustomsException.BadRequestException;
 import com.example.namhoalu.globalexception.CustomsException.DuplicateResourceException;
+import com.example.namhoalu.globalexception.CustomsException.ForbiddenException;
 import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
 import com.example.namhoalu.repositories.UsersRepository;
 import com.example.namhoalu.repositories.entity.UsersEntity;
@@ -72,7 +73,12 @@ public class UsersServiceImpl implements UsersService {
 
         usersEntity.setUsername(usersRequestDTO.getUsername().trim());
         usersEntity.setPassword(passwordEncoder.encode(usersRequestDTO.getPassword().trim()));
-        usersEntity.setRole(usersRequestDTO.getRole().trim().toUpperCase());
+
+        String newRole = usersRequestDTO.getRole().trim().toUpperCase();
+        if ("ADMIN".equalsIgnoreCase(usersEntity.getRole()) && !"ADMIN".equals(newRole)) {
+            throw new ForbiddenException("Không thể thay đổi quyền của tài khoản Admin");
+        }
+        usersEntity.setRole(newRole);
         usersEntity.setFullName(StringUtils.hasText(usersRequestDTO.getFullName()) ? usersRequestDTO.getFullName().trim() : "");
 
         String email = usersRequestDTO.getEmail().trim().toLowerCase();
@@ -88,6 +94,9 @@ public class UsersServiceImpl implements UsersService {
 
     public void deleteAnUser(Integer id) {
         UsersEntity usersEntity = usersRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + id));
+        if (usersEntity.getRole().equalsIgnoreCase("ADMIN")) {
+            throw new ForbiddenException("Không thể xóa tài khoản Admin");
+        }
         usersRepository.deleteById(id);
     }
 

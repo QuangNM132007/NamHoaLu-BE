@@ -2,6 +2,7 @@ package com.example.namhoalu.globalexception;
 
 import com.example.namhoalu.globalexception.CustomsException.BadRequestException;
 import com.example.namhoalu.globalexception.CustomsException.DuplicateResourceException;
+import com.example.namhoalu.globalexception.CustomsException.ForbiddenException;
 import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
 import com.example.namhoalu.globalexception.ErrorDTO.ErrorResponseDTO;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -85,5 +86,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponseDTO> handleBadCredentials(BadCredentialsException ex) {
         return buildError(HttpStatus.UNAUTHORIZED, "Email hoặc mật khẩu không chính xác");
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponseDTO> handleAccessDeniedException(ForbiddenException ex) {
+        return buildError(HttpStatus.FORBIDDEN, ex.getMessage());
     }
 }
