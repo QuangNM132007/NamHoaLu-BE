@@ -1,8 +1,10 @@
 package com.example.namhoalu.service.impl;
 
+import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
 import com.example.namhoalu.repositories.ProductGroupsRepository;
 import com.example.namhoalu.repositories.entity.ProductGroupsEntity;
 import com.example.namhoalu.service.ProductGroupsService;
+import com.example.namhoalu.service.model.products_groups.ProductGroupsRequestDTO;
 import com.example.namhoalu.service.model.products_groups.ProductGroupsResponseDTO;
 import com.example.namhoalu.service.model.products_groups.ProductGroupsSearchRequestDTO;
 import jakarta.transaction.Transactional;
@@ -11,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional
@@ -28,18 +29,40 @@ public class ProductsGroupServiceImpl implements ProductGroupsService {
     @Override
     public List<ProductGroupsResponseDTO> getProductGroupsDynamic
             (ProductGroupsSearchRequestDTO productGroupsSearchRequestDTO) {
-        if (StringUtils.hasText(productGroupsSearchRequestDTO.getTenNhomHangHoa())) {
+        List<ProductGroupsEntity> entities = StringUtils.hasText(productGroupsSearchRequestDTO.getTenNhomHangHoa()) ? productGroupsRepository.findByTenNhomHangHoaContaining(productGroupsSearchRequestDTO.getTenNhomHangHoa()) : productGroupsRepository.findAll();
 
-            Optional<ProductGroupsEntity> productsGroupsEntities = productGroupsRepository.findByTenNhomHangHoaContaining(productGroupsSearchRequestDTO.getTenNhomHangHoa());
-
-            if (productsGroupsEntities.isPresent()) {
-                return productsGroupsEntities.stream()
-                        .map(this::fromProductsGroupsEntityToResponseDTO)
-                        .toList();
-            }
-        }
-        List<ProductGroupsEntity> productGroupsEntities = productGroupsRepository.findAll();
-        return productGroupsEntities.stream().map(this::fromProductsGroupsEntityToResponseDTO).toList();
+        return entities.stream().map(this::fromProductsGroupsEntityToResponseDTO).toList();
     }
 
+    public ProductGroupsResponseDTO getAProductGroup(Integer id) {
+        ProductGroupsEntity productGroupsEntity = productGroupsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhóm hàng hóa có id là " + id));
+        return fromProductsGroupsEntityToResponseDTO(productGroupsEntity);
+    }
+
+    public ProductGroupsResponseDTO updateAProductGroup(Integer id, ProductGroupsRequestDTO productGroupsRequestDTO) {
+        ProductGroupsEntity productGroupsEntity = productGroupsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhóm hàng hóa có id là " + id));
+
+        if (productGroupsRequestDTO.getTenNhomHangHoa() != null) {
+            productGroupsEntity.setTenNhomHangHoa(productGroupsRequestDTO.getTenNhomHangHoa());
+        }
+        ProductGroupsResponseDTO productGroupsResponseDTO = fromProductsGroupsEntityToResponseDTO(productGroupsEntity);
+        productGroupsRepository.save(productGroupsEntity);
+        return productGroupsResponseDTO;
+    }
+
+    public ProductGroupsResponseDTO createAProductGroup(ProductGroupsRequestDTO productGroupsRequestDTO) {
+        ProductGroupsEntity productGroupsEntity = new ProductGroupsEntity();
+        if (productGroupsRequestDTO.getTenNhomHangHoa() != null) {
+            productGroupsEntity.setTenNhomHangHoa(productGroupsRequestDTO.getTenNhomHangHoa());
+        }
+
+        ProductGroupsEntity saved = productGroupsRepository.save(productGroupsEntity);
+        return fromProductsGroupsEntityToResponseDTO(saved);
+    }
+
+    public void deleteAProductGroup(Integer id) {
+        ProductGroupsEntity productGroupsEntity = productGroupsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhóm hàng hóa có id là " + id));
+        productGroupsRepository.delete(productGroupsEntity);
+
+    }
 }
