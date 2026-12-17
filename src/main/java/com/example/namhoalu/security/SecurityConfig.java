@@ -56,10 +56,10 @@ public class SecurityConfig {
                                 "/swagger-ui.html"
                         ).permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/users/me/**").authenticated()
+                        .requestMatchers("/api/users/**").authenticated()
                         // [SỬA] Thêm các endpoint phân quyền theo role
-                        .requestMatchers("/api/admin/").hasRole("ADMIN")
-                        
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

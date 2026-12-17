@@ -34,8 +34,8 @@ Hệ thống Backend quản lý B2B (khách hàng, nhóm hàng hóa, hàng hóa,
 
 ```text
 ├── api/
-│   ├── admin/                 # Controller cho quản trị (Users, Customers, ProductGroups)
-│   └── users/                 # Controller cho user tự thao tác tài khoản của mình
+│   ├── admin/                 # Controller cho quản trị (Users, Customers)
+│   └── users/                 # Controller cho user (tài khoản cá nhân, ProductGroups)
 ├── config/
 │   └── OpenApiConfig.java     # Cấu hình Swagger UI + Bearer JWT
 ├── globalexception/
@@ -43,8 +43,8 @@ Hệ thống Backend quản lý B2B (khách hàng, nhóm hàng hóa, hàng hóa,
 │   ├── CustomsException/      # BadRequest, DuplicateResource, Forbidden, ResourceNotFound
 │   └── ErrorDTO/              # ErrorResponseDTO chuẩn hóa JSON lỗi
 ├── repositories/
-│   ├── entity/                # JPA Entities (UsersEntity, CustomersEntity, ProductGroupsEntity)
-│   ├── customs/               # Custom Repository (tìm kiếm động cho Users & Customers)
+│   ├── entity/                # JPA Entities (UsersEntity, CustomersEntity, ProductGroupsEntity, ProductsEntity)
+│   ├── customs/               # Custom Repository (tìm kiếm động cho Users, Customers, Products)
 │   └── *Repository.java       # Spring Data JPA Repositories
 ├── security/
 │   ├── AuthController.java    # Đăng ký & Đăng nhập trả JWT
@@ -67,8 +67,8 @@ Hệ thống Backend quản lý B2B (khách hàng, nhóm hàng hóa, hàng hóa,
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `USERS` | ✅ | ✅ (+ Custom) | ✅ | ✅ (Auth + Admin + Self) | Đã hoàn thành |
 | `KHACHHANG` | ✅ | ✅ (+ Custom + Pageable) | ✅ | ✅ (Admin CRUD) | Đã hoàn thành |
-| `NHOMHANGHOA` | ✅ | ✅ | ✅ | ✅ (Admin CRUD) | Đã hoàn thành |
-| `HANGHOA` | ⬜ | ⬜ | ⬜ | ⬜ | Chưa làm |
+| `NHOMHANGHOA` | ✅ | ✅ | ✅ | ✅ (Users CRUD) | Đã hoàn thành |
+| `HANGHOA` | ✅ | ✅ (+ Custom) | ⏳ (Xong interface `ProductsService` + DTOs) | ⬜ | Đang làm (tiếp theo: `ProductsServiceImpl`) |
 | `HANGHOAKHAC` | ⬜ | ⬜ | ⬜ | ⬜ | Chưa làm |
 
 ---
@@ -114,11 +114,11 @@ Hệ thống Backend quản lý B2B (khách hàng, nhóm hàng hóa, hàng hóa,
 
 | Method | Endpoint | Mô tả |
 | :--- | :--- | :--- |
-| `GET` | `/api/admin/product-groups` | Lấy danh sách nhóm hàng hóa (có lọc theo `tenNhomHangHoa` chứa từ khóa) |
-| `GET` | `/api/admin/product-groups/{id}` | Lấy chi tiết 1 nhóm hàng hóa theo `id` |
-| `POST` | `/api/admin/product-groups` | Tạo mới nhóm hàng hóa (`201 Created`) |
-| `PUT` | `/api/admin/product-groups/{id}` | Cập nhật tên nhóm hàng hóa theo `id` |
-| `DELETE` | `/api/admin/product-groups/{id}` | Xóa nhóm hàng hóa theo `id` (`204 No Content`) |
+| `GET` | `/api/users/product-groups` | Lấy danh sách nhóm hàng hóa (có lọc theo `tenNhomHangHoa` chứa từ khóa) |
+| `GET` | `/api/users/product-groups/{id}` | Lấy chi tiết 1 nhóm hàng hóa theo `id` |
+| `POST` | `/api/users/product-groups` | Tạo mới nhóm hàng hóa (`201 Created`) |
+| `PUT` | `/api/users/product-groups/{id}` | Cập nhật tên nhóm hàng hóa theo `id` |
+| `DELETE` | `/api/users/product-groups/{id}` | Xóa nhóm hàng hóa theo `id` (`204 No Content`) |
 
 ---
 
@@ -140,5 +140,8 @@ Hệ thống Backend quản lý B2B (khách hàng, nhóm hàng hóa, hàng hóa,
 - [ ] **Sửa rule phân quyền Admin trong `SecurityConfig.java`:** Dòng `.requestMatchers("/api/admin/").hasRole("ADMIN")` hiện thiếu `**` → cần sửa thành `"/api/admin/**"` để chặn role `USER` truy cập các API admin.
 - [ ] **Xử lý lỗi khóa ngoại (`DataIntegrityViolationException`)** trong `GlobalExceptionHandler` để khi xóa `NHOMHANGHOA` đang có hàng hóa liên kết sẽ trả `409 Conflict` thay vì `500`.
 - [ ] **Bổ sung cấu hình Hibernate Unicode cho SQL Server** (`spring.jpa.properties.hibernate.use_nationalized_character_data=true`) để tránh tạo cột `VARCHAR` làm lỗi dấu tiếng Việt.
-- [ ] **Phát triển tiếp module `HANGHOA`** (Entity, Repository, Service, CRUD API + tìm kiếm/phân trang).
+- [ ] **Phát triển tiếp module `HANGHOA`:**
+  - [x] `ProductsEntity`, `ProductsRepository`, `ProductsRepositoryCustom` (+ Impl), DTOs, `ProductsService` interface
+  - [ ] Viết `ProductsServiceImpl` *(bước tiếp theo)*
+  - [ ] Viết Controller API cho `HANGHOA`
 - [ ] **Phát triển tiếp module `HANGHOAKHAC`** (Entity, Repository, Service, CRUD API).

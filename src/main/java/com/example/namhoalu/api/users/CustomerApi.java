@@ -1,4 +1,4 @@
-package com.example.namhoalu.api.admin;
+package com.example.namhoalu.api.users;
 
 import com.example.namhoalu.service.CustomersService;
 import com.example.namhoalu.service.model.customers.CustomersRequestDTO;
@@ -19,7 +19,7 @@ public class CustomerApi {
     @Autowired
     private CustomersService customersService;
 
-    @GetMapping("/api/admin/customers")
+    @GetMapping("/api/users/customers")
     public ResponseEntity<Page<CustomersResponseDTO>> getCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, @PageableDefault(page = 0, size = 10, sort = "maKh", direction = Sort.Direction.ASC) Pageable pageable) {
 
         Page<CustomersResponseDTO> customersResponseDTOPage = customersService.getCustomersDynamic(customersSearchRequestDTO, pageable);
@@ -28,27 +28,27 @@ public class CustomerApi {
     }
 
 
-    @GetMapping("/api/admin/customers/{maKh}")
+    @GetMapping("/api/users/customers/{maKh}")
     public ResponseEntity<CustomersResponseDTO> getACustomerDetail(@PathVariable(name = "maKh") String maKh) {
         CustomersResponseDTO customersResponseDTO = customersService.getACustomerDetail(maKh);
         return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTO);
     }
 
     // @RequestBody dùng để lấy json từ fe truyền xuống. không dùng param trên url.
-    @PostMapping("/api/admin/customers")
+    @PostMapping("/api/users/customers")
     public ResponseEntity<CustomersResponseDTO> createANewCustomer(@Valid @RequestBody CustomersRequestDTO customersRequestDTO) {
         CustomersResponseDTO customersResponseDTO = customersService.createANewCustomer(customersRequestDTO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(customersResponseDTO);
     }
 
-    @PutMapping("/api/admin/customers/{maKh}")
+    @PutMapping("/api/users/customers/{maKh}")
     public ResponseEntity<CustomersResponseDTO> updateACustomer(@Valid @RequestBody CustomersRequestDTO customersRequestDTO, @PathVariable(name = "maKh") String maKh) {
         CustomersResponseDTO customersResponseDTO1 = customersService.updateACustomer(maKh, customersRequestDTO);
         return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTO1);
     }
 
-    @DeleteMapping("/api/admin/customers/{maKh}")
+    @DeleteMapping("/api/users/customers/{maKh}")
     public ResponseEntity<CustomersResponseDTO> deleteACustomer(@PathVariable(name = "maKh") String maKh) {
         customersService.deleteACustomer(maKh);
         return ResponseEntity.noContent().build();

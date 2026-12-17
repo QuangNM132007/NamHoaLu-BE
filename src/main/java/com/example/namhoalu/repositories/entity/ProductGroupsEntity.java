@@ -3,6 +3,8 @@ package com.example.namhoalu.repositories.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
+
 @Entity
 @Getter
 @Setter
@@ -18,5 +20,8 @@ public class ProductGroupsEntity {
 
     @Column(name = "TenNhomHangHoa")
     private String tenNhomHangHoa;
+
+    @OneToMany(mappedBy = "productGroupsEntity")
+    private List<ProductsEntity> productsEntities;
 
 }
