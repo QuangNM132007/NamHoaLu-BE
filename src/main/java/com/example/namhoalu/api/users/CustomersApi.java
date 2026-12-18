@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-public class CustomerApi {
+public class CustomersApi {
     @Autowired
     private CustomersService customersService;
 

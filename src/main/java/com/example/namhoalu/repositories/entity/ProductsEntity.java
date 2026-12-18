@@ -18,7 +18,7 @@ public class ProductsEntity {
     @Column(name = "MaHangHoa")
     private Integer maHangHoa;
 
-    @Column(name = "TenHH")
+    @Column(name = "TenHH", nullable = false)
     private String tenHangHoa;
 
     @Column(name = "dvt")

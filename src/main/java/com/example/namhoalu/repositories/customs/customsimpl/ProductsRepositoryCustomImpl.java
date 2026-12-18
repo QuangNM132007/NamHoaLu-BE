@@ -1,7 +1,7 @@
 package com.example.namhoalu.repositories.customs.customsimpl;
 
 import com.example.namhoalu.repositories.customs.ProductsRepositoryCustom;
-import com.example.namhoalu.service.model.products.ProductsResponseDTO;
+import com.example.namhoalu.repositories.entity.ProductsEntity;
 import com.example.namhoalu.service.model.products.ProductsSearchRequestDTO;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -16,7 +16,7 @@ public class ProductsRepositoryCustomImpl implements ProductsRepositoryCustom {
     private EntityManager em;
 
     @Override
-    public List<ProductsResponseDTO> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO) {
+    public List<ProductsEntity> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO) {
         StringBuilder sql = new StringBuilder("select HANGHOA.* from HANGHOA join NHOMHANGHOA on HANGHOA.MaNhomHangHoa = NHOMHANGHOA.MaNhomHangHoa where 1=1 ");
         StringBuilder where = new StringBuilder();
 
