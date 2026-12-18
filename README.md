@@ -158,9 +158,9 @@ Boot & SQL Server.
   - Bổ sung kiểm tra tồn tại FK khi tạo/sửa và xử lý `DataIntegrityViolationException` trong `GlobalExceptionHandler` (`409 Conflict`).
 - [ ] **Migrate SQL vào Flyway:** Đưa toàn bộ script tạo bảng, khóa ngoại, seed data và migration soft delete vào `src/main/resources/db/migration/` (chuyển từ `ddl-auto=update` sang quản lý schema bằng Flyway).
 - [ ] **Viết Unit Test:** Bổ sung unit test cho các tầng Service / Controller / Repository (JUnit 5 + Mockito).
-- [ ] **Sửa rule phân quyền Admin trong `SecurityConfig.java`:** Dòng `.requestMatchers("/api/admin/").hasRole("ADMIN")`
-  hiện thiếu `**` → cần sửa thành `"/api/admin/**"` để chặn role `USER` truy cập các API admin.
-- [ ] **Bổ sung cấu hình Hibernate Unicode cho SQL Server**
-  (`spring.jpa.properties.hibernate.use_nationalized_character_data=true`) để tránh tạo cột `VARCHAR` làm lỗi dấu tiếng
-  Việt.
+- [ ] **Phân trang (`Pageable`) cho API `products`** (`GET /api/users/products` tương tự `customers`).
+- [ ] **Làm API xuất Excel** (export danh sách dữ liệu ra file `.xlsx`).
+- [ ] **Làm Audit Log** (ghi nhận lịch sử thao tác tạo/sửa/xóa, người thực hiện, thời gian).
+- [x] **Sửa rule phân quyền Admin trong `SecurityConfig.java`:** Đã sửa thành `"/api/admin/**"` để chặn role `USER` truy cập các API admin.
+- [x] **Bổ sung cấu hình Hibernate Unicode cho SQL Server** (`spring.jpa.properties.hibernate.use_nationalized_character_data=true`) để tránh tạo cột `VARCHAR` làm lỗi dấu tiếng Việt.
 - [ ] **Phát triển tiếp module `HANGHOAKHAC`** (Entity, Repository, Service, CRUD API).
