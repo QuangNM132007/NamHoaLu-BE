@@ -34,6 +34,9 @@ public class UsersRepositoryCustomImpl implements UsersRepositoryCustom {
         if (StringUtils.hasText(usersSearchRequestDTO.getPhone())) {
             where.append(" and phone like '%" + usersSearchRequestDTO.getPhone().trim() + "%'");
         }
+        if (usersSearchRequestDTO.getStatus() != null) {
+            where.append(" and status = '" + usersSearchRequestDTO.getStatus().name() + "'");
+        }
         sql.append(where);
         return em.createNativeQuery(sql.toString(), UsersEntity.class).getResultList();
     }

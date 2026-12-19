@@ -1,9 +1,10 @@
 package com.example.namhoalu.api.admin;
 
 import com.example.namhoalu.service.UsersService;
-import com.example.namhoalu.service.model.users.UsersRequestDTO;
+import com.example.namhoalu.service.model.users.UsersCreateRequestDTO;
 import com.example.namhoalu.service.model.users.UsersResponseDTO;
 import com.example.namhoalu.service.model.users.UsersSearchRequestDTO;
+import com.example.namhoalu.service.model.users.UsersUpdateRequestDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -29,15 +30,15 @@ public class AdminsUserApi {
     }
 
     @PostMapping("/api/admin/users")
-    public ResponseEntity<UsersResponseDTO> createAnUser(@Valid @RequestBody UsersRequestDTO usersRequestDTO) {
-        UsersResponseDTO usersResponseDTO = usersService.createAnUser(usersRequestDTO);
+    public ResponseEntity<UsersResponseDTO> createAnUser(@Valid @RequestBody UsersCreateRequestDTO usersCreateRequestDTO) {
+        UsersResponseDTO usersResponseDTO = usersService.createAnUser(usersCreateRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(usersResponseDTO);
     }
 
 
     @PutMapping("/api/admin/users/{id}")
-    public ResponseEntity<UsersResponseDTO> updateAnUser(@Valid @RequestBody UsersRequestDTO usersRequestDTO, @PathVariable(value = "id") Integer id) {
-        UsersResponseDTO usersResponseDTO = usersService.updateAnUser(id, usersRequestDTO);
+    public ResponseEntity<UsersResponseDTO> updateAnUser(@Valid @RequestBody UsersUpdateRequestDTO usersUpdateRequestDTO, @PathVariable(value = "id") Integer id) {
+        UsersResponseDTO usersResponseDTO = usersService.updateAnUser(id, usersUpdateRequestDTO);
         return ResponseEntity.ok().body(usersResponseDTO);
     }
 

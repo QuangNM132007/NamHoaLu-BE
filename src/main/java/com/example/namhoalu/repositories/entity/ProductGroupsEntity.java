@@ -1,5 +1,6 @@
 package com.example.namhoalu.repositories.entity;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,5 +24,10 @@ public class ProductGroupsEntity {
 
     @OneToMany(mappedBy = "productGroupsEntity")
     private List<ProductsEntity> productsEntities;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
 
 }

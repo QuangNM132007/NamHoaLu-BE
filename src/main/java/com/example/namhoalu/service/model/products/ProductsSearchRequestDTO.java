@@ -1,5 +1,6 @@
 package com.example.namhoalu.service.model.products;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import jakarta.validation.constraints.Digits;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,5 +31,7 @@ public class ProductsSearchRequestDTO {
     private BigDecimal gia;
 
     private String tenNhomHangHoa;
+
+    private ActiveInactiveStatus status;
 
 }

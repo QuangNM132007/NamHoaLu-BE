@@ -21,31 +21,35 @@ public class ProductsRepositoryCustomImpl implements ProductsRepositoryCustom {
         StringBuilder where = new StringBuilder();
 
         if (StringUtils.hasText(productsSearchRequestDTO.getTenHangHoa())) {
-            where.append("and TenHH like '%" + productsSearchRequestDTO.getTenHangHoa() + "%'");
+            where.append(" and HANGHOA.TenHH like N'%" + productsSearchRequestDTO.getTenHangHoa().trim() + "%'");
         }
 
         if (StringUtils.hasText(productsSearchRequestDTO.getDonViTinh())) {
-            where.append("and dvt like '%" + productsSearchRequestDTO.getDonViTinh() + "%'");
+            where.append(" and HANGHOA.dvt like N'%" + productsSearchRequestDTO.getDonViTinh().trim() + "%'");
         }
 
         if (productsSearchRequestDTO.getDai() != null) {
-            where.append("and Dai = " + productsSearchRequestDTO.getDai());
+            where.append(" and HANGHOA.Dai = " + productsSearchRequestDTO.getDai());
         }
         if (productsSearchRequestDTO.getRong() != null) {
-            where.append("and Rong = " + productsSearchRequestDTO.getRong());
+            where.append(" and HANGHOA.Rong = " + productsSearchRequestDTO.getRong());
         }
         if (productsSearchRequestDTO.getCao() != null) {
-            where.append("and Cao = " + productsSearchRequestDTO.getCao());
+            where.append(" and HANGHOA.Cao = " + productsSearchRequestDTO.getCao());
         }
         if (productsSearchRequestDTO.getKhoiLuong() != null) {
-            where.append("and KhoiLuong = " + productsSearchRequestDTO.getKhoiLuong());
+            where.append(" and HANGHOA.KhoiLuong = " + productsSearchRequestDTO.getKhoiLuong());
         }
 
         if (StringUtils.hasText(productsSearchRequestDTO.getTenNhomHangHoa())) {
-            where.append("and TenNhomHangHoa like '%" + productsSearchRequestDTO.getTenNhomHangHoa() + "%'");
+            where.append(" and NHOMHANGHOA.TenNhomHangHoa like N'%" + productsSearchRequestDTO.getTenNhomHangHoa().trim() + "%'");
+        }
+
+        if (productsSearchRequestDTO.getStatus() != null) {
+            where.append(" and HANGHOA.status = '" + productsSearchRequestDTO.getStatus().name() + "'");
         }
 
         sql.append(where);
-        return em.createNativeQuery(sql.toString()).getResultList();
+        return em.createNativeQuery(sql.toString(), ProductsEntity.class).getResultList();
     }
 }

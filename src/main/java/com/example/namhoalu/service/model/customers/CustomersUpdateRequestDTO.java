@@ -1,18 +1,15 @@
 package com.example.namhoalu.service.model.customers;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-
-public class CustomersRequestDTO {
-
-    @NotBlank(message = "Mã khách hàng không được để trống")
-    @Size(max = 10, message = "Mã khách hàng tối đa 10 ký tự")
-    private String maKh;
+public class CustomersUpdateRequestDTO {
 
     @NotBlank(message = "Tên khách hàng không được để trống")
     @Size(max = 150, message = "Tên khách hàng tối đa 150 ký tự")
@@ -33,5 +30,6 @@ public class CustomersRequestDTO {
     @Size(max = 20, message = "CCCD tối đa 20 ký tự")
     private String cccd;
 
-
+    @NotNull(message = "Phải cho biết trạng thái status ACTIVE/INACTIVE của khách hàng này")
+    private ActiveInactiveStatus status;
 }

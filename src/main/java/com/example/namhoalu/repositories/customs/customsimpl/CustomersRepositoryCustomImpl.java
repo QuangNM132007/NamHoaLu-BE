@@ -48,6 +48,10 @@ public class CustomersRepositoryCustomImpl implements CustomersRepositoryCustom 
             where.append(" and CCCD like N'%" + customersSearchRequestDTO.getCccd().trim() + "%'");
         }
 
+        if (customersSearchRequestDTO.getStatus() != null) {
+            where.append(" and status = '" + customersSearchRequestDTO.getStatus().name() + "'");
+        }
+
 
         String countSql = "select count(*) from KHACHHANG where 1=1" + where;
         Query queryCount = em.createNativeQuery(countSql);

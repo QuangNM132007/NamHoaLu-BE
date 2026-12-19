@@ -1,5 +1,6 @@
 package com.example.namhoalu.service.impl;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import com.example.namhoalu.globalexception.CustomsException.BadRequestException;
 import com.example.namhoalu.globalexception.CustomsException.DuplicateResourceException;
 import com.example.namhoalu.globalexception.CustomsException.ForbiddenException;
@@ -28,7 +29,7 @@ public class UsersServiceImpl implements UsersService {
     private PasswordEncoder passwordEncoder;
 
     private UsersResponseDTO fromUsersEntityToUsersResponseDTO(UsersEntity usersEntity) {
-        UsersResponseDTO usersResponseDTO = UsersResponseDTO.builder().id(usersEntity.getId()).username(usersEntity.getUsername()).role(usersEntity.getRole()).fullName(usersEntity.getFullName()).email(usersEntity.getEmail()).phone(usersEntity.getPhone()).createdAt(usersEntity.getCreatedAt()).updatedAt(usersEntity.getUpdatedAt()).build();
+        UsersResponseDTO usersResponseDTO = UsersResponseDTO.builder().id(usersEntity.getId()).username(usersEntity.getUsername()).role(usersEntity.getRole()).fullName(usersEntity.getFullName()).email(usersEntity.getEmail()).phone(usersEntity.getPhone()).createdAt(usersEntity.getCreatedAt()).updatedAt(usersEntity.getUpdatedAt()).status(usersEntity.getStatus()).build();
         return usersResponseDTO;
     }
 
@@ -47,19 +48,19 @@ public class UsersServiceImpl implements UsersService {
         return fromUsersEntityToUsersResponseDTO(usersEntity);
     }
 
-    public UsersResponseDTO createAnUser(UsersRequestDTO usersRequestDTO) {
-        String email = usersRequestDTO.getEmail().trim().toLowerCase();
+    public UsersResponseDTO createAnUser(UsersCreateRequestDTO usersCreateRequestDTO) {
+        String email = usersCreateRequestDTO.getEmail().trim().toLowerCase();
         if (usersRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("Email vừa nhập đã được sử dụng, vui lòng chọn email khác!");
         }
 
         UsersEntity usersEntity = UsersEntity.builder()
-                .username(usersRequestDTO.getUsername().trim())
-                .password(passwordEncoder.encode(usersRequestDTO.getPassword().trim()))
-                .role(usersRequestDTO.getRole().trim().toUpperCase())
-                .fullName(StringUtils.hasText(usersRequestDTO.getFullName()) ? usersRequestDTO.getFullName().trim() : "")
+                .username(usersCreateRequestDTO.getUsername().trim())
+                .password(passwordEncoder.encode(usersCreateRequestDTO.getPassword().trim()))
+                .role(usersCreateRequestDTO.getRole().trim().toUpperCase())
+                .fullName(StringUtils.hasText(usersCreateRequestDTO.getFullName()) ? usersCreateRequestDTO.getFullName().trim() : "")
                 .email(email)
-                .phone(StringUtils.hasText(usersRequestDTO.getPhone()) ? usersRequestDTO.getPhone().trim() : "")
+                .phone(StringUtils.hasText(usersCreateRequestDTO.getPhone()) ? usersCreateRequestDTO.getPhone().trim() : "")
                 .build();
         UsersEntity savedUser = usersRepository.save(usersEntity);
         UsersResponseDTO usersResponseDTO = fromUsersEntityToUsersResponseDTO(savedUser);
@@ -67,26 +68,27 @@ public class UsersServiceImpl implements UsersService {
         return usersResponseDTO;
     }
 
-    public UsersResponseDTO updateAnUser(Integer id, UsersRequestDTO usersRequestDTO) {
+    public UsersResponseDTO updateAnUser(Integer id, UsersUpdateRequestDTO usersUpdateRequestDTO) {
         UsersEntity usersEntity = usersRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + id));
 
-        usersEntity.setUsername(usersRequestDTO.getUsername().trim());
-        usersEntity.setPassword(passwordEncoder.encode(usersRequestDTO.getPassword().trim()));
+        usersEntity.setUsername(usersUpdateRequestDTO.getUsername().trim());
+        usersEntity.setPassword(passwordEncoder.encode(usersUpdateRequestDTO.getPassword().trim()));
 
-        String newRole = usersRequestDTO.getRole().trim().toUpperCase();
+        String newRole = usersUpdateRequestDTO.getRole().trim().toUpperCase();
         if ("ADMIN".equalsIgnoreCase(usersEntity.getRole()) && !"ADMIN".equals(newRole)) {
             throw new ForbiddenException("Không thể thay đổi quyền của tài khoản Admin");
         }
         usersEntity.setRole(newRole);
-        usersEntity.setFullName(StringUtils.hasText(usersRequestDTO.getFullName()) ? usersRequestDTO.getFullName().trim() : "");
+        usersEntity.setFullName(StringUtils.hasText(usersUpdateRequestDTO.getFullName()) ? usersUpdateRequestDTO.getFullName().trim() : "");
 
-        String email = usersRequestDTO.getEmail().trim().toLowerCase();
+        String email = usersUpdateRequestDTO.getEmail().trim().toLowerCase();
         if (!email.equalsIgnoreCase(usersEntity.getEmail()) && usersRepository.existsByEmail(email)) {
             throw new DuplicateResourceException("Email vừa nhập đã được sử dụng, vui lòng chọn email khác!");
         }
         usersEntity.setEmail(email);
-        usersEntity.setPhone(StringUtils.hasText(usersRequestDTO.getPhone()) ? usersRequestDTO.getPhone().trim() : "");
+        usersEntity.setPhone(StringUtils.hasText(usersUpdateRequestDTO.getPhone()) ? usersUpdateRequestDTO.getPhone().trim() : "");
+        usersEntity.setStatus(usersUpdateRequestDTO.getStatus());
 
         usersRepository.save(usersEntity);
         return fromUsersEntityToUsersResponseDTO(usersEntity);
@@ -97,7 +99,8 @@ public class UsersServiceImpl implements UsersService {
         if (usersEntity.getRole().equalsIgnoreCase("ADMIN")) {
             throw new ForbiddenException("Không thể xóa tài khoản Admin");
         }
-        usersRepository.deleteById(id);
+        usersEntity.setStatus(ActiveInactiveStatus.INACTIVE);
+        usersRepository.save(usersEntity);
     }
 
     public UsersResponseDTO updateAnUserForUser(Integer id, UsersSelfUpdateDTO usersSelfUpdateDTO) {

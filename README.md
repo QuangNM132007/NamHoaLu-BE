@@ -151,7 +151,6 @@ Boot & SQL Server.
 
 ## 7. Ghi chú & Việc cần làm tiếp (TODO)
 
-- [ ] **Thêm Soft Delete cho các bảng** (bổ sung cột đánh dấu xóa mềm cho `USERS`, `KHACHHANG`, `NHOMHANGHOA`, `HANGHOA`, ... và cập nhật logic lọc/xóa ở Entity, Repository, Service).
 - [ ] **Fix ràng buộc khóa ngoại (Foreign Key) & luồng xóa `NHOMHANGHOA`:**
   - Khi xóa một nhóm hàng hóa (`NHOMHANGHOA`), yêu cầu migrate toàn bộ `HANGHOA` / `HANGHOAKHAC` đang thuộc nhóm đó sang một nhóm hàng hóa đích khác rồi mới xóa nhóm hiện tại.
   - Nếu chưa có / không truyền nhóm hàng hóa đích hợp lệ (hoặc không còn nhóm nào khác), BE quăng lỗi (`400 Bad Request` / `404 Not Found`) yêu cầu tạo/chọn nhóm hàng hóa đích trước.
@@ -161,6 +160,4 @@ Boot & SQL Server.
 - [ ] **Phân trang (`Pageable`) cho API `products`** (`GET /api/users/products` tương tự `customers`).
 - [ ] **Làm API xuất Excel** (export danh sách dữ liệu ra file `.xlsx`).
 - [ ] **Làm Audit Log** (ghi nhận lịch sử thao tác tạo/sửa/xóa, người thực hiện, thời gian).
-- [x] **Sửa rule phân quyền Admin trong `SecurityConfig.java`:** Đã sửa thành `"/api/admin/**"` để chặn role `USER` truy cập các API admin.
-- [x] **Bổ sung cấu hình Hibernate Unicode cho SQL Server** (`spring.jpa.properties.hibernate.use_nationalized_character_data=true`) để tránh tạo cột `VARCHAR` làm lỗi dấu tiếng Việt.
 - [ ] **Phát triển tiếp module `HANGHOAKHAC`** (Entity, Repository, Service, CRUD API).

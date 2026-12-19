@@ -1,5 +1,6 @@
 package com.example.namhoalu.service.model.products;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -20,4 +21,5 @@ public class ProductsResponseDTO {
     private BigDecimal gia;
     private Integer maNhomHangHoa;
     private String tenNhomHangHoa;
+    private ActiveInactiveStatus status;
 }

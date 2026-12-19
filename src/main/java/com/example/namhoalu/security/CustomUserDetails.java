@@ -1,5 +1,6 @@
 package com.example.namhoalu.security;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import com.example.namhoalu.repositories.entity.UsersEntity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -49,6 +50,6 @@ public record CustomUserDetails(UsersEntity user) implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return user.getStatus() == ActiveInactiveStatus.ACTIVE;
     }
 }

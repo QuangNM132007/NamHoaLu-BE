@@ -1,5 +1,6 @@
 package com.example.namhoalu.repositories;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import com.example.namhoalu.repositories.entity.ProductGroupsEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -9,4 +10,8 @@ public interface ProductGroupsRepository extends JpaRepository<ProductGroupsEnti
 
 
     List<ProductGroupsEntity> findByTenNhomHangHoaContaining(String tenNhomHangHoa);
+
+    List<ProductGroupsEntity> findByStatus(ActiveInactiveStatus status);
+
+    List<ProductGroupsEntity> findByTenNhomHangHoaContainingAndStatus(String tenNhomHangHoa, ActiveInactiveStatus status);
 }

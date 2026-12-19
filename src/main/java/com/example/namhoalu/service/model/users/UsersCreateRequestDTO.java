@@ -9,7 +9,7 @@ import lombok.Setter;
 @Getter
 @Setter
 
-public class UsersRequestDTO {
+public class UsersCreateRequestDTO {
     @NotBlank(message = "Username không được để trống")
     @Size(max = 255, message = "Username không được vượt quá 255 ký tự")
     private String username;
@@ -32,6 +32,5 @@ public class UsersRequestDTO {
 
     @Size(max = 50, message = "Số điện thoại không được vượt quá 50 ký tự")
     private String phone;
-
 
 }

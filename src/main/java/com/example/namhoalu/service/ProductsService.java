@@ -1,8 +1,9 @@
 package com.example.namhoalu.service;
 
-import com.example.namhoalu.service.model.products.ProductsRequestDTO;
+import com.example.namhoalu.service.model.products.ProductsCreateRequestDTO;
 import com.example.namhoalu.service.model.products.ProductsResponseDTO;
 import com.example.namhoalu.service.model.products.ProductsSearchRequestDTO;
+import com.example.namhoalu.service.model.products.ProductsUpdateRequestDTO;
 
 import java.util.List;
 
@@ -11,9 +12,9 @@ public interface ProductsService {
 
     ProductsResponseDTO findAProduct(Integer id);
 
-    ProductsResponseDTO createAProduct(ProductsRequestDTO productsRequestDTO);
+    ProductsResponseDTO createAProduct(ProductsCreateRequestDTO productsCreateRequestDTO);
 
-    ProductsResponseDTO updateAProduct(Integer id, ProductsRequestDTO productsRequestDTO);
+    ProductsResponseDTO updateAProduct(Integer id, ProductsUpdateRequestDTO productsUpdateRequestDTO);
 
     void deleteAProduct(Integer id);
 }

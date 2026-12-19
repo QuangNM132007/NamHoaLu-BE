@@ -1,5 +1,6 @@
 package com.example.namhoalu.repositories.entity;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -42,4 +43,9 @@ public class ProductsEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "MaNhomHangHoa")
     private ProductGroupsEntity productGroupsEntity;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
 }

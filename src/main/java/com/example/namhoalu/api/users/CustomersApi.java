@@ -1,9 +1,10 @@
 package com.example.namhoalu.api.users;
 
 import com.example.namhoalu.service.CustomersService;
-import com.example.namhoalu.service.model.customers.CustomersRequestDTO;
+import com.example.namhoalu.service.model.customers.CustomersCreateRequestDTO;
 import com.example.namhoalu.service.model.customers.CustomersResponseDTO;
 import com.example.namhoalu.service.model.customers.CustomersSearchRequestDTO;
+import com.example.namhoalu.service.model.customers.CustomersUpdateRequestDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -36,15 +37,15 @@ public class CustomersApi {
 
     // @RequestBody dùng để lấy json từ fe truyền xuống. không dùng param trên url.
     @PostMapping("/api/users/customers")
-    public ResponseEntity<CustomersResponseDTO> createANewCustomer(@Valid @RequestBody CustomersRequestDTO customersRequestDTO) {
-        CustomersResponseDTO customersResponseDTO = customersService.createANewCustomer(customersRequestDTO);
+    public ResponseEntity<CustomersResponseDTO> createANewCustomer(@Valid @RequestBody CustomersCreateRequestDTO customersCreateRequestDTO) {
+        CustomersResponseDTO customersResponseDTO = customersService.createANewCustomer(customersCreateRequestDTO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(customersResponseDTO);
     }
 
     @PutMapping("/api/users/customers/{maKh}")
-    public ResponseEntity<CustomersResponseDTO> updateACustomer(@Valid @RequestBody CustomersRequestDTO customersRequestDTO, @PathVariable(name = "maKh") String maKh) {
-        CustomersResponseDTO customersResponseDTO1 = customersService.updateACustomer(maKh, customersRequestDTO);
+    public ResponseEntity<CustomersResponseDTO> updateACustomer(@Valid @RequestBody CustomersUpdateRequestDTO customersUpdateRequestDTO, @PathVariable(name = "maKh") String maKh) {
+        CustomersResponseDTO customersResponseDTO1 = customersService.updateACustomer(maKh, customersUpdateRequestDTO);
         return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTO1);
     }
 

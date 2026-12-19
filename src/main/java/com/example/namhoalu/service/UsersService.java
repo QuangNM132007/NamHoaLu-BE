@@ -10,9 +10,9 @@ public interface UsersService {
 
     UsersResponseDTO getAnUser(Integer id);
 
-    UsersResponseDTO createAnUser(UsersRequestDTO usersRequestDTO);
+    UsersResponseDTO createAnUser(UsersCreateRequestDTO usersCreateRequestDTO);
 
-    UsersResponseDTO updateAnUser(Integer id, UsersRequestDTO usersRequestDTO);
+    UsersResponseDTO updateAnUser(Integer id, UsersUpdateRequestDTO usersUpdateRequestDTO);
 
     void deleteAnUser(Integer id);
 

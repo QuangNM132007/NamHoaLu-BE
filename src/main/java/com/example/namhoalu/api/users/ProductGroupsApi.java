@@ -1,9 +1,10 @@
 package com.example.namhoalu.api.users;
 
 import com.example.namhoalu.service.ProductGroupsService;
-import com.example.namhoalu.service.model.products_groups.ProductGroupsRequestDTO;
+import com.example.namhoalu.service.model.products_groups.ProductGroupsCreateRequestDTO;
 import com.example.namhoalu.service.model.products_groups.ProductGroupsResponseDTO;
 import com.example.namhoalu.service.model.products_groups.ProductGroupsSearchRequestDTO;
+import com.example.namhoalu.service.model.products_groups.ProductGroupsUpdateRequestDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -30,14 +31,14 @@ public class ProductGroupsApi {
     }
 
     @PutMapping("/api/users/product-groups/{id}")
-    public ResponseEntity<ProductGroupsResponseDTO> updateAProductGroup(@PathVariable(value = "id") Integer id, @RequestBody @Valid ProductGroupsRequestDTO productGroupsRequestDTO) {
-        ProductGroupsResponseDTO productGroupsResponseDTO = productGroupsService.updateAProductGroup(id, productGroupsRequestDTO);
+    public ResponseEntity<ProductGroupsResponseDTO> updateAProductGroup(@PathVariable(value = "id") Integer id, @RequestBody @Valid ProductGroupsUpdateRequestDTO productGroupsUpdateRequestDTO) {
+        ProductGroupsResponseDTO productGroupsResponseDTO = productGroupsService.updateAProductGroup(id, productGroupsUpdateRequestDTO);
         return ResponseEntity.status(HttpStatus.OK).body(productGroupsResponseDTO);
     }
 
     @PostMapping("/api/users/product-groups")
-    public ResponseEntity<ProductGroupsResponseDTO> createAProductGroup(@RequestBody @Valid ProductGroupsRequestDTO productGroupsRequestDTO) {
-        ProductGroupsResponseDTO productGroupsResponseDTO = productGroupsService.createAProductGroup(productGroupsRequestDTO);
+    public ResponseEntity<ProductGroupsResponseDTO> createAProductGroup(@RequestBody @Valid ProductGroupsCreateRequestDTO productGroupsCreateRequestDTO) {
+        ProductGroupsResponseDTO productGroupsResponseDTO = productGroupsService.createAProductGroup(productGroupsCreateRequestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(productGroupsResponseDTO);
     }
 

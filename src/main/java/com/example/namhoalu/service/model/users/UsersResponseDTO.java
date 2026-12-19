@@ -1,5 +1,6 @@
 package com.example.namhoalu.service.model.users;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -16,6 +17,7 @@ public class UsersResponseDTO {
     private String fullName;
     private String email;
     private String phone;
+    private ActiveInactiveStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

@@ -1,5 +1,6 @@
 package com.example.namhoalu.service.model.customers;
 
+import com.example.namhoalu.enums.ActiveInactiveStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,5 +14,6 @@ public class CustomersSearchRequestDTO {
     private String dienThoai;
     private String daiDien;
     private String cccd;
+    private ActiveInactiveStatus status;
 
 }

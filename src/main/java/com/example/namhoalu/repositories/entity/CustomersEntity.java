@@ -1,9 +1,7 @@
 package com.example.namhoalu.repositories.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.example.namhoalu.enums.ActiveInactiveStatus;
+import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -43,4 +41,9 @@ public class CustomersEntity {
     @CreationTimestamp
     @Column(name = "CreatedDate", nullable = false)
     private LocalDateTime createdDate;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
 }

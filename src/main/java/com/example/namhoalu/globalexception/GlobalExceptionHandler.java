@@ -8,12 +8,16 @@ import com.example.namhoalu.globalexception.ErrorDTO.ErrorResponseDTO;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 
 /*
 
@@ -91,5 +95,26 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<ErrorResponseDTO> handleAccessDeniedException(ForbiddenException ex) {
         return buildError(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
+    // 1. Bắt lỗi khi truyền sai Enum qua query param (?status=ABC)
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponseDTO> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        String message = "Giá trị tham số '" + ex.getName() + "' không hợp lệ.";
+        if (ex.getRequiredType() != null && ex.getRequiredType().isEnum()) {
+            message += " Chỉ chấp nhận: " + Arrays.toString(ex.getRequiredType().getEnumConstants());
+        }
+        return buildError(HttpStatus.BAD_REQUEST, message);
+    }
+
+    // 2. Bắt lỗi khi truyền sai Enum trong JSON body (@RequestBody)
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponseDTO> handleInvalidJson(HttpMessageNotReadableException ex) {
+        return buildError(HttpStatus.BAD_REQUEST, "Dữ liệu gửi lên không đúng định dạng (kiểm tra lại giá trị status/enum).");
+    }
+
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErrorResponseDTO> handleDisabled(DisabledException ex) {
+        return buildError(HttpStatus.FORBIDDEN, "Tài khoản đã bị vô hiệu hóa.");
     }
 }
