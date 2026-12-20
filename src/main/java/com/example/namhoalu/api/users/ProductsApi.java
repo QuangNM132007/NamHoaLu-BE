@@ -22,7 +22,7 @@ public class ProductsApi {
 
     @GetMapping("/api/users/products")
     public ResponseEntity<Page<ProductsResponseDTO>> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, @PageableDefault(
-            page = 0, size = 10, sort = "maHangHoa",
+            page = 0, size = 10, sort = "MaHangHoa",
             direction = Sort.Direction.ASC
     ) Pageable pageable) {
         Page<ProductsResponseDTO> productsResponseDTOS = productsService.findProductsDynamic(productsSearchRequestDTO, pageable);

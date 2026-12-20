@@ -10,7 +10,8 @@ Boot & SQL Server.
 - **Java:** 25
 - **Framework:** Spring Boot `4.2.0`
 - **Database:** Microsoft SQL Server (`NamHoaLu`, cổng `1433`)
-- **ORM:** Spring Data JPA / Hibernate (`ddl-auto=update`)
+- **ORM:** Spring Data JPA / Hibernate (`ddl-auto=validate`, bật `use_nationalized_character_data=true` cho Unicode SQL Server)
+- **Database Migration:** Flyway (`spring-boot-starter-flyway` + `flyway-sqlserver`, script tại `src/main/resources/db/migration/`)
 - **Bảo mật:** Spring Security (Stateless) + JWT (`jjwt 0.13.0`) + BCrypt
 - **Validation:** Jakarta Bean Validation (`@Valid`)
 - **API Docs:** SpringDoc OpenAPI / Swagger UI (`3.2.1`)
@@ -20,14 +21,14 @@ Boot & SQL Server.
 
 ## 2. Chạy dự án & Swagger UI
 
-1. Đảm bảo SQL Server đang chạy ở `localhost:1433` và đã có database `NamHoaLu`.
-2. Kiểm tra cấu hình kết nối DB trong `src/main/resources/application.properties`.
-3. Chạy ứng dụng:
+1. Đảm bảo SQL Server đang chạy ở `localhost:1433` và đã tạo sẵn database `NamHoaLu`.
+2. Copy file `.env.example` thành `.env` ở thư mục gốc và điền các biến môi trường (`DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`). File `.env` đã nằm trong `.gitignore`.
+3. Chạy ứng dụng (Flyway sẽ tự động chạy migration từ `src/main/resources/db/migration/`, và `DataInitializer` tự khởi tạo tài khoản `ADMIN` mặc định nếu chưa tồn tại):
    ```bash
    ./mvnw spring-boot:run
    ```
 4. Mở Swagger UI để test API (hỗ trợ nút **Authorize** dán JWT Bearer Token):
-    - `http://localhost:8080/swagger-ui/index.html`
+   - `http://localhost:8080/swagger-ui/index.html`
 
 ---
 
@@ -35,10 +36,13 @@ Boot & SQL Server.
 
 ```text
 ├── api/
-│   ├── admin/                 # Controller cho quản trị (Users, Customers)
-│   └── users/                 # Controller cho user (tài khoản cá nhân, ProductGroups)
+│   ├── admin/                 # Controller cho quản trị (Users)
+│   └── users/                 # Controller cho user (tài khoản cá nhân, Customers, ProductGroups, Products)
 ├── config/
-│   └── OpenApiConfig.java     # Cấu hình Swagger UI + Bearer JWT
+│   ├── OpenApiConfig.java     # Cấu hình Swagger UI + Bearer JWT
+│   └── DataInitializer.java   # Tự động khởi tạo tài khoản ADMIN mặc định từ .env
+├── enums/
+│   └── ActiveInactiveStatus.java  # Trạng thái ACTIVE / INACTIVE (Soft Delete)
 ├── globalexception/
 │   ├── GlobalExceptionHandler.java  # Bắt lỗi tập trung (@RestControllerAdvice)
 │   ├── CustomsException/      # BadRequest, DuplicateResource, Forbidden, ResourceNotFound
@@ -152,7 +156,6 @@ Boot & SQL Server.
 
 ## 7. Ghi chú & Việc cần làm tiếp (TODO)
 
-- [ ] **Migrate SQL vào Flyway:** Đưa toàn bộ script tạo bảng, khóa ngoại, seed data và migration soft delete vào `src/main/resources/db/migration/` (chuyển từ `ddl-auto=update` sang quản lý schema bằng Flyway).
 - [ ] **Viết Unit Test:** Bổ sung unit test cho các tầng Service / Controller / Repository (JUnit 5 + Mockito).
 - [ ] **Làm API xuất Excel** (export danh sách dữ liệu ra file `.xlsx`).
 - [ ] **Làm Audit Log** (ghi nhận lịch sử thao tác tạo/sửa/xóa, người thực hiện, thời gian).
