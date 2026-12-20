@@ -1,9 +1,7 @@
 package com.example.namhoalu.service.model.users;
 
-import com.example.namhoalu.enums.ActiveInactiveStatus;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -35,7 +33,5 @@ public class UsersUpdateRequestDTO {
     @Size(max = 50, message = "Số điện thoại không được vượt quá 50 ký tự")
     private String phone;
 
-    @NotNull(message = "Phải cho biết trạng thái status ACTIVE/INACTIVE của user này")
-    private ActiveInactiveStatus status;
 
 }

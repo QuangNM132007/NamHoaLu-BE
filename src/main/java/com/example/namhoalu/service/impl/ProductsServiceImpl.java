@@ -1,6 +1,7 @@
 package com.example.namhoalu.service.impl;
 
 import com.example.namhoalu.enums.ActiveInactiveStatus;
+import com.example.namhoalu.globalexception.CustomsException.BadRequestException;
 import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
 import com.example.namhoalu.repositories.ProductGroupsRepository;
 import com.example.namhoalu.repositories.ProductsRepository;
@@ -13,11 +14,12 @@ import com.example.namhoalu.service.model.products.ProductsSearchRequestDTO;
 import com.example.namhoalu.service.model.products.ProductsUpdateRequestDTO;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Service
 @Transactional
@@ -45,10 +47,9 @@ public class ProductsServiceImpl implements ProductsService {
     }
 
     @Override
-    public List<ProductsResponseDTO> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO) {
-        List<ProductsEntity> productsEntities = productsRepository.findProductsDynamic(productsSearchRequestDTO);
-
-        return productsEntities.stream().map(this::fromProductsEntityToResponseDTO).toList();
+    public Page<ProductsResponseDTO> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, Pageable pageable) {
+        Page<ProductsEntity> productsEntityPage = productsRepository.findProductsDynamic(productsSearchRequestDTO, pageable);
+        return productsEntityPage.map(this::fromProductsEntityToResponseDTO);
     }
 
     @Override
@@ -60,6 +61,10 @@ public class ProductsServiceImpl implements ProductsService {
     @Override
     public ProductsResponseDTO createAProduct(ProductsCreateRequestDTO productsCreateRequestDTO) {
         ProductGroupsEntity productGroupsEntity = productGroupsRepository.findById(productsCreateRequestDTO.getMaNhomHangHoa()).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhóm hàng hóa với id là " + productsCreateRequestDTO.getMaNhomHangHoa()));
+
+        if (productGroupsEntity.getStatus() == ActiveInactiveStatus.INACTIVE) {
+            throw new BadRequestException("Không được gán hàng hóa vào nhóm đã ngừng hoạt động");
+        }
 
         ProductsEntity productsEntity = ProductsEntity.builder()
                 .tenHangHoa(productsCreateRequestDTO.getTenHangHoa().trim())
@@ -82,6 +87,10 @@ public class ProductsServiceImpl implements ProductsService {
 
         ProductGroupsEntity productGroupsEntity = productGroupsRepository.findById(productsUpdateRequestDTO.getMaNhomHangHoa()).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhóm hàng hóa với id là " + productsUpdateRequestDTO.getMaNhomHangHoa()));
 
+        if (productGroupsEntity.getStatus() == ActiveInactiveStatus.INACTIVE) {
+            throw new BadRequestException("Không được gán hàng hóa vào nhóm đã ngừng hoạt động");
+        }
+
         productsEntity.setTenHangHoa(productsUpdateRequestDTO.getTenHangHoa().trim());
         productsEntity.setDonViTinh(StringUtils.hasText(productsUpdateRequestDTO.getDonViTinh()) ? productsUpdateRequestDTO.getDonViTinh().trim() : "");
         productsEntity.setDai(productsUpdateRequestDTO.getDai() != null ? productsUpdateRequestDTO.getDai() : BigDecimal.ZERO);
@@ -90,7 +99,7 @@ public class ProductsServiceImpl implements ProductsService {
         productsEntity.setKhoiLuong(productsUpdateRequestDTO.getKhoiLuong() != null ? productsUpdateRequestDTO.getKhoiLuong() : BigDecimal.ZERO);
         productsEntity.setGia(productsUpdateRequestDTO.getGia() != null ? productsUpdateRequestDTO.getGia() : BigDecimal.ZERO);
         productsEntity.setProductGroupsEntity(productGroupsEntity);
-        productsEntity.setStatus(productsUpdateRequestDTO.getStatus());
+
 
         ProductsEntity saved = productsRepository.save(productsEntity);
         return fromProductsEntityToResponseDTO(saved);

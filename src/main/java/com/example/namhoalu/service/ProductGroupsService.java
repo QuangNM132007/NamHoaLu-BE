@@ -18,4 +18,6 @@ public interface ProductGroupsService {
 
     void deleteAProductGroup(Integer id);
 
+    void deleteAllProductsInProductGroup(Integer id);
+
 }

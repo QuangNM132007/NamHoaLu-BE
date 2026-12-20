@@ -4,11 +4,11 @@ import com.example.namhoalu.service.model.products.ProductsCreateRequestDTO;
 import com.example.namhoalu.service.model.products.ProductsResponseDTO;
 import com.example.namhoalu.service.model.products.ProductsSearchRequestDTO;
 import com.example.namhoalu.service.model.products.ProductsUpdateRequestDTO;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface ProductsService {
-    List<ProductsResponseDTO> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO);
+    Page<ProductsResponseDTO> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, Pageable pageable);
 
     ProductsResponseDTO findAProduct(Integer id);
 

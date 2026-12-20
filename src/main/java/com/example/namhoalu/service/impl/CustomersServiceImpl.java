@@ -88,7 +88,7 @@ public class CustomersServiceImpl implements CustomersService {
         existingCustomerEntity.setDienThoai(StringUtils.hasText(customersUpdateRequestDTO.getDienThoai()) ? customersUpdateRequestDTO.getDienThoai().trim() : "");
         existingCustomerEntity.setDaiDien(StringUtils.hasText(customersUpdateRequestDTO.getDaiDien()) ? customersUpdateRequestDTO.getDaiDien().trim() : "");
         existingCustomerEntity.setCccd(StringUtils.hasText(customersUpdateRequestDTO.getCccd()) ? customersUpdateRequestDTO.getCccd().trim() : "");
-        existingCustomerEntity.setStatus(customersUpdateRequestDTO.getStatus());
+        
 
         // Không đụng vào maKh
 

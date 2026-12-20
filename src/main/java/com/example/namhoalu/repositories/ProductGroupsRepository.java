@@ -14,4 +14,6 @@ public interface ProductGroupsRepository extends JpaRepository<ProductGroupsEnti
     List<ProductGroupsEntity> findByStatus(ActiveInactiveStatus status);
 
     List<ProductGroupsEntity> findByTenNhomHangHoaContainingAndStatus(String tenNhomHangHoa, ActiveInactiveStatus status);
+
+
 }

@@ -67,9 +67,9 @@ Boot & SQL Server.
 | Bảng DB       | Entity |        Repository        |                   Service                    |      API Controller      | Trạng thái                                  |
 |:--------------|:------:|:------------------------:|:--------------------------------------------:|:------------------------:|:--------------------------------------------|
 | `USERS`       |   ✅   |      ✅ (+ Custom)       |                      ✅                      | ✅ (Auth + Admin + Self) | Đã hoàn thành                               |
-| `KHACHHANG`   |   ✅   | ✅ (+ Custom + Pageable) |                      ✅                      |     ✅ (Admin CRUD)      | Đã hoàn thành                               |
+| `KHACHHANG`   |   ✅   | ✅ (+ Custom + Pageable) |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
 | `NHOMHANGHOA` |   ✅   |            ✅            |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
-| `HANGHOA`     |   ✅   |      ✅ (+ Custom)       |                      ✅                      |     ✅ (Users Demo)      | Đã xong bản Demo API                        |
+| `HANGHOA`     |   ✅   | ✅ (+ Custom + Pageable) |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
 | `HANGHOAKHAC` |   ⬜   |            ⬜            |                      ⬜                      |            ⬜            | Chưa làm                                    |
 
 ---
@@ -103,33 +103,34 @@ Boot & SQL Server.
 
 ### 5.4. Quản lý Khách hàng (`CustomersApi`)
 
-| Method   | Endpoint                      | Mô tả                                                                                                                                             |
-|:---------|:------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------|
-| `GET`    | `/api/admin/customers`        | Tìm kiếm động + phân trang (`page=0`, `size=10`, sort theo `maKh ASC`). Lọc theo `maKh`, `tenKh`, `diaChi`, `mst`, `dienThoai`, `daiDien`, `cccd` |
-| `GET`    | `/api/admin/customers/{maKh}` | Lấy chi tiết 1 khách hàng theo `maKh`                                                                                                             |
-| `POST`   | `/api/admin/customers`        | Tạo mới khách hàng (`201 Created`)                                                                                                                |
-| `PUT`    | `/api/admin/customers/{maKh}` | Cập nhật thông tin khách hàng theo `maKh`                                                                                                         |
-| `DELETE` | `/api/admin/customers/{maKh}` | Xóa khách hàng theo `maKh` (`204 No Content`)                                                                                                     |
+| Method   | Endpoint                      | Mô tả                                                                                                                                                       |
+|:---------|:------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `GET`    | `/api/users/customers`        | Tìm kiếm động + phân trang (`page=0`, `size=10`, sort theo `maKh ASC`). Lọc theo `maKh`, `tenKh`, `diaChi`, `mst`, `dienThoai`, `daiDien`, `cccd`, `status` |
+| `GET`    | `/api/users/customers/{maKh}` | Lấy chi tiết 1 khách hàng theo `maKh`                                                                                                                       |
+| `POST`   | `/api/users/customers`        | Tạo mới khách hàng (`201 Created`)                                                                                                                          |
+| `PUT`    | `/api/users/customers/{maKh}` | Cập nhật thông tin khách hàng theo `maKh`                                                                                                                   |
+| `DELETE` | `/api/users/customers/{maKh}` | Xóa mềm khách hàng (`status = INACTIVE`, `204 No Content`)                                                                                                  |
 
 ### 5.5. Quản lý Nhóm hàng hóa (`ProductGroupsApi`)
 
-| Method   | Endpoint                         | Mô tả                                                                   |
-|:---------|:---------------------------------|:------------------------------------------------------------------------|
-| `GET`    | `/api/users/product-groups`      | Lấy danh sách nhóm hàng hóa (có lọc theo `tenNhomHangHoa` chứa từ khóa) |
-| `GET`    | `/api/users/product-groups/{id}` | Lấy chi tiết 1 nhóm hàng hóa theo `id`                                  |
-| `POST`   | `/api/users/product-groups`      | Tạo mới nhóm hàng hóa (`201 Created`)                                   |
-| `PUT`    | `/api/users/product-groups/{id}` | Cập nhật tên nhóm hàng hóa theo `id`                                    |
-| `DELETE` | `/api/users/product-groups/{id}` | Xóa nhóm hàng hóa theo `id` (`204 No Content`)                          |
+| Method   | Endpoint                                  | Mô tả                                                                                                 |
+|:---------|:------------------------------------------|:------------------------------------------------------------------------------------------------------|
+| `GET`    | `/api/users/product-groups`               | Lấy danh sách nhóm hàng hóa (lọc theo `tenNhomHangHoa`, `status`)                                     |
+| `GET`    | `/api/users/product-groups/{id}`          | Lấy chi tiết 1 nhóm hàng hóa theo `id`                                                                |
+| `POST`   | `/api/users/product-groups`               | Tạo mới nhóm hàng hóa (`201 Created`)                                                                 |
+| `PUT`    | `/api/users/product-groups/{id}`          | Cập nhật tên nhóm hàng hóa theo `id`                                                                  |
+| `DELETE` | `/api/users/product-groups/{id}`          | Xóa mềm nhóm hàng hóa (`INACTIVE`, chặn nếu còn hàng hóa `ACTIVE`, `204 No Content`)                  |
+| `DELETE` | `/api/users/product-groups/{id}/products` | Xóa mềm toàn bộ hàng hóa thuộc nhóm hàng hóa `id` (`204 No Content`)                                  |
 
-### 5.6. Quản lý Hàng hóa (`ProductsApi` — Tạm thời bản Demo)
+### 5.6. Quản lý Hàng hóa (`ProductsApi`)
 
-| Method   | Endpoint                   | Mô tả                                          |
-|:---------|:---------------------------|:-----------------------------------------------|
-| `GET`    | `/api/users/products`      | Tìm kiếm động danh sách hàng hóa               |
-| `GET`    | `/api/users/products/{id}` | Lấy chi tiết 1 hàng hóa theo `id`              |
-| `POST`   | `/api/users/products`      | Tạo mới hàng hóa (`201 Created`)               |
-| `PUT`    | `/api/users/products/{id}` | Cập nhật thông tin hàng hóa theo `id`          |
-| `DELETE` | `/api/users/products/{id}` | Xóa hàng hóa theo `id` (`204 No Content`)      |
+| Method   | Endpoint                   | Mô tả                                                                                                              |
+|:---------|:---------------------------|:-------------------------------------------------------------------------------------------------------------------|
+| `GET`    | `/api/users/products`      | Tìm kiếm động + phân trang (`page=0`, `size=10`, sort theo `maHangHoa ASC`). Lọc theo tên, ĐVT, kích thước, nhóm, `status` |
+| `GET`    | `/api/users/products/{id}` | Lấy chi tiết 1 hàng hóa theo `id`                                                                                  |
+| `POST`   | `/api/users/products`      | Tạo mới hàng hóa (`201 Created`)                                                                                   |
+| `PUT`    | `/api/users/products/{id}` | Cập nhật thông tin hàng hóa theo `id` (chặn gán vào nhóm `INACTIVE`)                                               |
+| `DELETE` | `/api/users/products/{id}` | Xóa mềm hàng hóa (`status = INACTIVE`, `204 No Content`)                                                           |
 
 ---
 
@@ -151,13 +152,8 @@ Boot & SQL Server.
 
 ## 7. Ghi chú & Việc cần làm tiếp (TODO)
 
-- [ ] **Fix ràng buộc khóa ngoại (Foreign Key) & luồng xóa `NHOMHANGHOA`:**
-  - Khi xóa một nhóm hàng hóa (`NHOMHANGHOA`), yêu cầu migrate toàn bộ `HANGHOA` / `HANGHOAKHAC` đang thuộc nhóm đó sang một nhóm hàng hóa đích khác rồi mới xóa nhóm hiện tại.
-  - Nếu chưa có / không truyền nhóm hàng hóa đích hợp lệ (hoặc không còn nhóm nào khác), BE quăng lỗi (`400 Bad Request` / `404 Not Found`) yêu cầu tạo/chọn nhóm hàng hóa đích trước.
-  - Bổ sung kiểm tra tồn tại FK khi tạo/sửa và xử lý `DataIntegrityViolationException` trong `GlobalExceptionHandler` (`409 Conflict`).
 - [ ] **Migrate SQL vào Flyway:** Đưa toàn bộ script tạo bảng, khóa ngoại, seed data và migration soft delete vào `src/main/resources/db/migration/` (chuyển từ `ddl-auto=update` sang quản lý schema bằng Flyway).
 - [ ] **Viết Unit Test:** Bổ sung unit test cho các tầng Service / Controller / Repository (JUnit 5 + Mockito).
-- [ ] **Phân trang (`Pageable`) cho API `products`** (`GET /api/users/products` tương tự `customers`).
 - [ ] **Làm API xuất Excel** (export danh sách dữ liệu ra file `.xlsx`).
 - [ ] **Làm Audit Log** (ghi nhận lịch sử thao tác tạo/sửa/xóa, người thực hiện, thời gian).
 - [ ] **Phát triển tiếp module `HANGHOAKHAC`** (Entity, Repository, Service, CRUD API).

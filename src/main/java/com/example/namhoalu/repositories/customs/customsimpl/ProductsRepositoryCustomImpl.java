@@ -5,6 +5,10 @@ import com.example.namhoalu.repositories.entity.ProductsEntity;
 import com.example.namhoalu.service.model.products.ProductsSearchRequestDTO;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
@@ -16,8 +20,11 @@ public class ProductsRepositoryCustomImpl implements ProductsRepositoryCustom {
     private EntityManager em;
 
     @Override
-    public List<ProductsEntity> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO) {
+    public Page<ProductsEntity> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, Pageable pageable) {
         StringBuilder sql = new StringBuilder("select HANGHOA.* from HANGHOA join NHOMHANGHOA on HANGHOA.MaNhomHangHoa = NHOMHANGHOA.MaNhomHangHoa where 1=1 ");
+
+        StringBuilder countSql = new StringBuilder("select count(*) from HANGHOA join NHOMHANGHOA on HANGHOA.MaNhomHangHoa = NHOMHANGHOA.MaNhomHangHoa where 1=1 ");
+
         StringBuilder where = new StringBuilder();
 
         if (StringUtils.hasText(productsSearchRequestDTO.getTenHangHoa())) {
@@ -50,6 +57,19 @@ public class ProductsRepositoryCustomImpl implements ProductsRepositoryCustom {
         }
 
         sql.append(where);
-        return em.createNativeQuery(sql.toString(), ProductsEntity.class).getResultList();
+        countSql.append(where);
+
+        Query countQuery = em.createNativeQuery(countSql.toString());
+        long totalElements = ((Number) countQuery.getSingleResult()).longValue();
+        sql.append(" ORDER BY HANGHOA.MaHangHoa ASC OFFSET ")
+                .append(pageable.getOffset())
+                .append(" ROWS FETCH NEXT ")
+                .append(pageable.getPageSize())
+                .append(" ROWS ONLY");
+
+        Query query = em.createNativeQuery(sql.toString(), ProductsEntity.class);
+        List<ProductsEntity> productsEntities = query.getResultList();
+
+        return new PageImpl<>(productsEntities, pageable, totalElements);
     }
 }

@@ -1,9 +1,12 @@
 package com.example.namhoalu.service.impl;
 
 import com.example.namhoalu.enums.ActiveInactiveStatus;
+import com.example.namhoalu.globalexception.CustomsException.BadRequestException;
 import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
 import com.example.namhoalu.repositories.ProductGroupsRepository;
+import com.example.namhoalu.repositories.ProductsRepository;
 import com.example.namhoalu.repositories.entity.ProductGroupsEntity;
+import com.example.namhoalu.repositories.entity.ProductsEntity;
 import com.example.namhoalu.service.ProductGroupsService;
 import com.example.namhoalu.service.model.products_groups.ProductGroupsCreateRequestDTO;
 import com.example.namhoalu.service.model.products_groups.ProductGroupsResponseDTO;
@@ -22,6 +25,9 @@ public class ProductsGroupServiceImpl implements ProductGroupsService {
 
     @Autowired
     private ProductGroupsRepository productGroupsRepository;
+
+    @Autowired
+    private ProductsRepository productsRepository;
 
     private ProductGroupsResponseDTO fromProductsGroupsEntityToResponseDTO(ProductGroupsEntity productsGroupsEntity) {
         return ProductGroupsResponseDTO.builder()
@@ -67,7 +73,7 @@ public class ProductsGroupServiceImpl implements ProductGroupsService {
         if (productGroupsUpdateRequestDTO.getTenNhomHangHoa() != null) {
             productGroupsEntity.setTenNhomHangHoa(productGroupsUpdateRequestDTO.getTenNhomHangHoa().trim());
         }
-        productGroupsEntity.setStatus(productGroupsUpdateRequestDTO.getStatus());
+      
 
         ProductGroupsEntity saved = productGroupsRepository.save(productGroupsEntity);
         return fromProductsGroupsEntityToResponseDTO(saved);
@@ -86,7 +92,25 @@ public class ProductsGroupServiceImpl implements ProductGroupsService {
     @Override
     public void deleteAProductGroup(Integer id) {
         ProductGroupsEntity productGroupsEntity = productGroupsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhóm hàng hóa có id là " + id));
+
+
+        long activeCount = productsRepository.countByStatusAndProductGroupsEntity_MaNhomHangHoa(ActiveInactiveStatus.ACTIVE, id);
+        if (activeCount > 0) {
+            throw new BadRequestException("Nhóm hàng hóa này còn " + activeCount + " hàng hóa đang hoạt động, không thể xóa được");
+        }
+
         productGroupsEntity.setStatus(ActiveInactiveStatus.INACTIVE);
         productGroupsRepository.save(productGroupsEntity);
+    }
+
+    @Override
+    public void deleteAllProductsInProductGroup(Integer id) {
+        ProductGroupsEntity productGroupsEntity = productGroupsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhóm hàng hóa có id là " + id));
+
+        List<ProductsEntity> productsEntities = productsRepository.findAllByProductGroupsEntity_MaNhomHangHoa(id);
+
+        productsEntities.stream().forEach((productsEntity -> productsEntity.setStatus(ActiveInactiveStatus.INACTIVE)));
+
+        productsRepository.saveAll(productsEntities);
     }
 }

@@ -88,7 +88,7 @@ public class UsersServiceImpl implements UsersService {
         }
         usersEntity.setEmail(email);
         usersEntity.setPhone(StringUtils.hasText(usersUpdateRequestDTO.getPhone()) ? usersUpdateRequestDTO.getPhone().trim() : "");
-        usersEntity.setStatus(usersUpdateRequestDTO.getStatus());
+
 
         usersRepository.save(usersEntity);
         return fromUsersEntityToUsersResponseDTO(usersEntity);

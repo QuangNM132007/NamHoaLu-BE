@@ -7,11 +7,13 @@ import com.example.namhoalu.service.model.products.ProductsSearchRequestDTO;
 import com.example.namhoalu.service.model.products.ProductsUpdateRequestDTO;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 public class ProductsApi {
@@ -19,8 +21,11 @@ public class ProductsApi {
     private ProductsService productsService;
 
     @GetMapping("/api/users/products")
-    public ResponseEntity<List<ProductsResponseDTO>> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO) {
-        List<ProductsResponseDTO> productsResponseDTOS = productsService.findProductsDynamic(productsSearchRequestDTO);
+    public ResponseEntity<Page<ProductsResponseDTO>> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, @PageableDefault(
+            page = 0, size = 10, sort = "maHangHoa",
+            direction = Sort.Direction.ASC
+    ) Pageable pageable) {
+        Page<ProductsResponseDTO> productsResponseDTOS = productsService.findProductsDynamic(productsSearchRequestDTO, pageable);
         return ResponseEntity.ok().body(productsResponseDTOS);
     }
 
@@ -48,4 +53,6 @@ public class ProductsApi {
         productsService.deleteAProduct(id);
         return ResponseEntity.noContent().build();
     }
+
+
 }

@@ -1,6 +1,5 @@
 package com.example.namhoalu.service.model.products;
 
-import com.example.namhoalu.enums.ActiveInactiveStatus;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -38,6 +37,5 @@ public class ProductsUpdateRequestDTO {
     @NotNull(message = "Mã nhóm hàng hóa không được để trống")
     private Integer maNhomHangHoa;
 
-    @NotNull(message = "Phải cho biết trạng thái status ACTIVE/INACTIVE của hàng hóa này")
-    private ActiveInactiveStatus status;
+
 }
