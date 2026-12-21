@@ -154,9 +154,107 @@ Boot & SQL Server.
 
 ---
 
-## 7. Ghi chú & Việc cần làm tiếp (TODO)
+## 7. Lộ trình & Việc cần làm tiếp (TODO)
 
-- [ ] **Viết Unit Test:** Bổ sung unit test cho các tầng Service / Controller / Repository (JUnit 5 + Mockito).
-- [ ] **Làm API xuất Excel** (export danh sách dữ liệu ra file `.xlsx`).
-- [ ] **Làm Audit Log** (ghi nhận lịch sử thao tác tạo/sửa/xóa, người thực hiện, thời gian).
-- [ ] **Phát triển tiếp module `HANGHOAKHAC`** (Entity, Repository, Service, CRUD API).
+### Giai đoạn 1: 5 bước nghiệp vụ lõi *(ưu tiên làm theo thứ tự)*
+
+#### Bước 1. Hợp đồng thuê kho (`HOPDONGTHUEKHO`)
+- [ ] **Flyway:** Tạo `V2__create_hop_dong_thue_kho.sql` (FK nối sang `KHACHHANG`).
+- [ ] **Code:** Entity, Repository (+ Custom + Pageable), DTO, Service, Controller.
+- [ ] **Nghiệp vụ:** Số hợp đồng `So` không trùng, `DenNgay >= TuNgay`, `MaKH` tồn tại & `ACTIVE`, thanh lý hợp đồng (cập nhật `NgayThanhLy`, đổi `status`, không xóa cứng).
+- **API dự kiến:**
+  - `GET /api/users/contracts` — Tìm kiếm động + phân trang (lọc theo `so`, `maKh`, `status`, khoảng ngày)
+  - `GET /api/users/contracts/{id}` — Xem chi tiết hợp đồng
+  - `POST /api/users/contracts` — Tạo mới hợp đồng (`201 Created`)
+  - `PUT /api/users/contracts/{id}` — Cập nhật thông tin hợp đồng
+  - `PATCH /api/users/contracts/{id}/liquidate` — Thanh lý hợp đồng (cập nhật `NgayThanhLy`, đổi `status`)
+  - `DELETE /api/users/contracts/{id}` — Xóa mềm hợp đồng (`INACTIVE`)
+
+#### Bước 2. Danh mục phụ (`NGHIEPVU`, `CUNGDUONG`, `XE`)
+- [ ] **Flyway:** Tạo `V3__create_master_categories.sql` tạo cả 3 bảng cùng lúc.
+- [ ] **Code:** CRUD cơ bản + xóa mềm giống `NHOMHANGHOA` (làm khóa ngoại cho Bước 3 & Bước 4).
+- **API dự kiến:**
+  - **Nghiệp vụ (`NGHIEPVU`):** `GET/POST /api/users/business-types`, `GET/PUT/DELETE /api/users/business-types/{id}`
+  - **Cung đường (`CUNGDUONG`):** `GET/POST /api/users/routes`, `GET/PUT/DELETE /api/users/routes/{id}`
+  - **Xe vận chuyển (`XE`):** `GET/POST /api/users/vehicles`, `GET/PUT/DELETE /api/users/vehicles/{id}`
+
+#### Bước 3. Phiếu Nhập / Xuất kho (`NHAPXUAT` + `NHAPXUAT_CHITIET`) *(quan trọng nhất)*
+- [ ] **Flyway:** Tạo `V4__create_nhap_xuat.sql` tạo bảng header `NHAPXUAT` (FK: `KHACHHANG`, `HOPDONGTHUEKHO`, `NGHIEPVU`) và `NHAPXUAT_CHITIET` (FK: `NHAPXUAT`, `HANGHOA`).
+- [ ] **Nghiệp vụ:**
+  - Tạo/sửa phiếu **Master–Detail** trong `@Transactional` (lưu header + danh sách chi tiết cùng lúc).
+  - **Check tồn kho khi xuất (`Loai = 'X'`):** Tính tổng `SL nhập - SL xuất` của khách đó trong kho; vượt tồn → ném `BadRequestException`.
+  - **Báo cáo Nhập – Xuất – Tồn (NXT):** Nhận `tuNgay`, `denNgay`, `maKh` → trả tồn đầu kỳ, nhập trong kỳ, xuất trong kỳ, tồn cuối kỳ (thay cho `fn_11`, `fn_12` cũ).
+- **API dự kiến:**
+  - `GET /api/users/warehouse-slips` — Tìm kiếm động + phân trang (lọc theo `loai` N/X, `maKh`, `maHopDong`, khoảng ngày, `status`)
+  - `GET /api/users/warehouse-slips/{id}` — Xem chi tiết phiếu kèm danh sách `NHAPXUAT_CHITIET`
+  - `POST /api/users/warehouse-slips` — Tạo phiếu nhập/xuất kho (Master–Detail, có check tồn nếu là phiếu xuất)
+  - `PUT /api/users/warehouse-slips/{id}` — Cập nhật phiếu nhập/xuất kho (có tính lại & check tồn kho)
+  - `DELETE /api/users/warehouse-slips/{id}` — Xóa mềm / hủy phiếu kho
+  - `GET /api/users/inventory/stock` — Tra cứu tồn kho hiện tại theo `maKh`, `maHangHoa`
+  - `GET /api/users/reports/nxt` — Báo cáo Nhập – Xuất – Tồn theo `tuNgay`, `denNgay`, `maKh`
+
+#### Bước 4. Đơn hàng bán & Điều vận (`DONHANG` → `DIEUVAN`)
+- [ ] **Flyway:** Tạo `V5__create_don_hang_dieu_van.sql` cho `DONHANG`, `DONHANG_CHITIET`, `DIEUVAN`, `DIEUVAN_CHITIET`.
+- [ ] **Nghiệp vụ Đơn hàng:** Tạo đơn, duyệt đơn (`IsDaXuLy`); lúc duyệt tự tính `SLCanMua = max(0, SL - (SLTonKho - SLDonChuaGiao))`.
+- [ ] **Nghiệp vụ Điều vận:** Gán `SoXe`, tài xế, `CungDuong`, `CuocPhi` cho các dòng chi tiết đơn đã duyệt; hỗ trợ sinh phiếu xuất kho tương ứng (gắn `DieuVanId` vào `NHAPXUAT`).
+- **API dự kiến:**
+  - **Đơn hàng (`DONHANG`):**
+    - `GET /api/users/orders` — Danh sách đơn hàng + phân trang (lọc theo `maKh`, `isDaXuLy`, khoảng ngày, `status`)
+    - `GET /api/users/orders/{id}` — Chi tiết đơn hàng kèm `DONHANG_CHITIET`
+    - `POST /api/users/orders` — Tạo đơn hàng (Master–Detail)
+    - `PUT /api/users/orders/{id}` — Cập nhật đơn hàng (khi chưa duyệt)
+    - `PATCH /api/users/orders/{id}/approve` — Duyệt đơn hàng (`IsDaXuLy = true`) & tự tính `SLCanMua`
+    - `DELETE /api/users/orders/{id}` — Xóa mềm / hủy đơn hàng
+  - **Điều vận (`DIEUVAN`):**
+    - `GET /api/users/dispatches` — Danh sách phiếu điều vận + phân trang
+    - `GET /api/users/dispatches/{id}` — Chi tiết phiếu điều vận kèm `DIEUVAN_CHITIET`
+    - `POST /api/users/dispatches` — Tạo phiếu điều vận (gán xe, tài xế, cung đường, cước phí)
+    - `PUT /api/users/dispatches/{id}` — Cập nhật phiếu điều vận
+    - `POST /api/users/dispatches/{id}/generate-export-slip` — Sinh phiếu xuất kho (`NHAPXUAT`) từ phiếu điều vận
+    - `DELETE /api/users/dispatches/{id}` — Xóa mềm / hủy phiếu điều vận
+
+#### Bước 5. Doanh thu tháng (`DOANHTHU`)
+- [ ] **Flyway:** Tạo `V6__create_doanh_thu.sql` lưu `NamThang`, `MaKHThue`, `MaHopDong`, `PhiThueKho`, `PhiVuotPhamVi`, `PhiNhapXuat`.
+- [ ] **Nghiệp vụ:** Chốt doanh thu tháng theo `tuNgay`, `denNgay`, tự tổng hợp 3 khoản:
+  1. Tiền thuê kho cố định (`HOPDONGTHUEKHO.GiaThue`).
+  2. Phí vượt hạn mức tồn kho (nếu khối lượng tồn trong ngày > `DienTich * KL1MetVuong`).
+  3. Phí dịch vụ nhập/xuất dựa trên khối lượng hàng và đơn giá trong hợp đồng.
+- **API dự kiến:**
+  - `POST /api/admin/revenues/calculate` — Chốt / tính doanh thu tháng theo `tuNgay`, `denNgay` (hoặc `namThang`, tùy chọn `maKh`)
+  - `GET /api/admin/revenues` — Tra cứu bảng kê doanh thu (lọc theo `namThang`, `maKhThue`, `maHopDong`, có phân trang)
+  - `GET /api/admin/revenues/{id}` — Xem chi tiết 1 bản ghi doanh thu
+
+---
+
+### Giai đoạn 2: Mở rộng nâng cao *(ghi điểm Portfolio / dùng thực tế)*
+
+- [ ] **Audit Log (Lịch sử thay đổi dữ liệu):**
+  - Bật **JPA Auditing** (`createdAt`, `updatedAt`, `createdBy`, `updatedBy`).
+  - Tạo bảng `AUDIT_LOG` (`tableName`, `action`, `recordId`, `oldValues`, `newValues`, `userId`, `timestamp`) kết hợp **Spring AOP + Async Event** để ghi log ngầm khi tạo/sửa/xóa.
+  - **API dự kiến:**
+    - `GET /api/admin/audit-logs` — Tra cứu lịch sử thao tác + phân trang (lọc theo `tableName`, `action`, `userId`, khoảng thời gian)
+    - `GET /api/admin/audit-logs/{id}` — Xem chi tiết `oldValues` / `newValues` (JSON)
+
+- [ ] **Xuất & Nhập Excel (`Apache POI` / `EasyExcel`):**
+  - **API dự kiến:**
+    - `GET /api/users/reports/nxt/export` — Xuất file `.xlsx` Báo cáo Nhập – Xuất – Tồn
+    - `GET /api/admin/revenues/export` — Xuất file `.xlsx` Bảng kê doanh thu tháng
+    - `POST /api/users/products/import` *(Bonus)* — Import hàng loạt hàng hóa từ file `.xlsx`
+    - `POST /api/users/customers/import` *(Bonus)* — Import hàng loạt khách hàng từ file `.xlsx`
+
+- [ ] **Mở rộng nhỏ khác *(nếu còn thời gian)*:**
+  - **Upload file / chứng từ** (ảnh phiếu giao hàng, bản scan hợp đồng — lưu UUID + URL):
+    - `POST /api/users/files/upload` — Upload file, trả về URL/key
+    - `GET /api/users/files/{fileName}` — Tải / xem file chứng từ
+  - **Refresh Token & Logout chuẩn hơn:**
+    - `POST /api/auth/refresh` — Cấp lại Access Token từ Refresh Token
+    - `POST /api/auth/logout` — Thu hồi Refresh Token
+  - **Dashboard thống kê Admin:**
+    - `GET /api/admin/dashboard/summary` — Tổng hợp nhanh: hợp đồng sắp hết hạn, tổng tồn kho hiện tại, doanh thu tháng hiện tại
+
+---
+
+### Giai đoạn 3: Hoàn thiện & Đóng gói dự án
+
+- [ ] **Viết Unit Test (`JUnit 5` + `Mockito`):** Tập trung test các hàm nghiệp vụ cốt lõi (check tồn kho khi xuất, tính `SLCanMua`, tính doanh thu & phí vượt hạn mức, ràng buộc xóa mềm).
+- [ ] **Hoàn thiện tài liệu & triển khai:** Bổ sung sơ đồ **ERD** + hướng dẫn chạy **Docker Compose / Flyway** vào `README.md`.
