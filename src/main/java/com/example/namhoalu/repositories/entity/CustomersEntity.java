@@ -6,6 +6,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -46,4 +47,7 @@ public class CustomersEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
+
+    @OneToMany(mappedBy = "customersEntity")
+    private List<ContractsEntity> contractsEntities;
 }
