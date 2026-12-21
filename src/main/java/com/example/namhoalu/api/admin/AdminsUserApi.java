@@ -20,7 +20,13 @@ public class AdminsUserApi {
 
     @GetMapping("/api/admin/users")
     public ResponseEntity<List<UsersResponseDTO>> getUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO) {
-        List<UsersResponseDTO> usersResponseDTOS = usersService.getUsersDynamic(usersSearchRequestDTO);
+        List<UsersResponseDTO> usersResponseDTOS = usersService.getActiveUsersDynamic(usersSearchRequestDTO);
+        return ResponseEntity.ok().body(usersResponseDTOS);
+    }
+
+    @GetMapping("/api/admin/users/inactive")
+    public ResponseEntity<List<UsersResponseDTO>> getInactiveUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO) {
+        List<UsersResponseDTO> usersResponseDTOS = usersService.getInactiveUsersDynamic(usersSearchRequestDTO);
         return ResponseEntity.ok().body(usersResponseDTOS);
     }
 

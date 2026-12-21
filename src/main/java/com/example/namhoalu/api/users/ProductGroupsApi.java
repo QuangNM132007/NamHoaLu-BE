@@ -20,7 +20,13 @@ public class ProductGroupsApi {
 
     @GetMapping("/api/users/product-groups")
     public ResponseEntity<List<ProductGroupsResponseDTO>> getProductGroupsDynamic(ProductGroupsSearchRequestDTO productGroupsSearchRequestDTO) {
-        List<ProductGroupsResponseDTO> productGroupsResponseDTOS = productGroupsService.getProductGroupsDynamic(productGroupsSearchRequestDTO);
+        List<ProductGroupsResponseDTO> productGroupsResponseDTOS = productGroupsService.getActiveProductGroupsDynamic(productGroupsSearchRequestDTO);
+        return ResponseEntity.ok().body(productGroupsResponseDTOS);
+    }
+
+    @GetMapping("/api/users/product-groups/inactive")
+    public ResponseEntity<List<ProductGroupsResponseDTO>> getInactiveProductGroupsDynamic(ProductGroupsSearchRequestDTO productGroupsSearchRequestDTO) {
+        List<ProductGroupsResponseDTO> productGroupsResponseDTOS = productGroupsService.getInactiveProductGroupsDynamic(productGroupsSearchRequestDTO);
         return ResponseEntity.ok().body(productGroupsResponseDTOS);
     }
 

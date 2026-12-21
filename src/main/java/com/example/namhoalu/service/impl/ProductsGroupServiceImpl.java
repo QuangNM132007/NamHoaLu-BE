@@ -37,32 +37,30 @@ public class ProductsGroupServiceImpl implements ProductGroupsService {
                 .build();
     }
 
-    @Override
-    public List<ProductGroupsResponseDTO> getProductGroupsDynamic
-            (ProductGroupsSearchRequestDTO productGroupsSearchRequestDTO) {
-        boolean hasName = StringUtils.hasText(productGroupsSearchRequestDTO.getTenNhomHangHoa());
-        boolean hasStatus = productGroupsSearchRequestDTO.getStatus() != null;
-
-        List<ProductGroupsEntity> entities;
-        if (hasName && hasStatus) {
-            entities = productGroupsRepository.findByTenNhomHangHoaContainingAndStatus(
-                    productGroupsSearchRequestDTO.getTenNhomHangHoa().trim(),
-                    productGroupsSearchRequestDTO.getStatus()
-            );
-        } else if (hasName) {
-            entities = productGroupsRepository.findByTenNhomHangHoaContaining(productGroupsSearchRequestDTO.getTenNhomHangHoa().trim());
-        } else if (hasStatus) {
-            entities = productGroupsRepository.findByStatus(productGroupsSearchRequestDTO.getStatus());
-        } else {
-            entities = productGroupsRepository.findAll();
-        }
-
+    private List<ProductGroupsResponseDTO> findProductGroupsByStatus(ProductGroupsSearchRequestDTO searchDTO, ActiveInactiveStatus status) {
+        boolean hasName = StringUtils.hasText(searchDTO.getTenNhomHangHoa());
+        List<ProductGroupsEntity> entities = hasName
+                ? productGroupsRepository.findByTenNhomHangHoaContainingAndStatus(searchDTO.getTenNhomHangHoa().trim(), status)
+                : productGroupsRepository.findByStatus(status);
         return entities.stream().map(this::fromProductsGroupsEntityToResponseDTO).toList();
+    }
+
+    @Override
+    public List<ProductGroupsResponseDTO> getActiveProductGroupsDynamic(ProductGroupsSearchRequestDTO productGroupsSearchRequestDTO) {
+        return findProductGroupsByStatus(productGroupsSearchRequestDTO, ActiveInactiveStatus.ACTIVE);
+    }
+
+    @Override
+    public List<ProductGroupsResponseDTO> getInactiveProductGroupsDynamic(ProductGroupsSearchRequestDTO productGroupsSearchRequestDTO) {
+        return findProductGroupsByStatus(productGroupsSearchRequestDTO, ActiveInactiveStatus.INACTIVE);
     }
 
     @Override
     public ProductGroupsResponseDTO getAProductGroup(Integer id) {
         ProductGroupsEntity productGroupsEntity = productGroupsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhóm hàng hóa có id là " + id));
+        if (productGroupsEntity.getStatus() == ActiveInactiveStatus.INACTIVE) {
+            throw new BadRequestException("Nhóm hàng hóa vừa tìm đã bị xóa hoặc không còn hoạt động");
+        }
         return fromProductsGroupsEntityToResponseDTO(productGroupsEntity);
     }
 
@@ -73,7 +71,7 @@ public class ProductsGroupServiceImpl implements ProductGroupsService {
         if (productGroupsUpdateRequestDTO.getTenNhomHangHoa() != null) {
             productGroupsEntity.setTenNhomHangHoa(productGroupsUpdateRequestDTO.getTenNhomHangHoa().trim());
         }
-      
+
 
         ProductGroupsEntity saved = productGroupsRepository.save(productGroupsEntity);
         return fromProductsGroupsEntityToResponseDTO(saved);

@@ -33,7 +33,20 @@ public class UsersServiceImpl implements UsersService {
         return usersResponseDTO;
     }
 
-    public List<UsersResponseDTO> getUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO) {
+    public List<UsersResponseDTO> getActiveUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO) {
+        usersSearchRequestDTO.setStatus(ActiveInactiveStatus.ACTIVE);
+        List<UsersEntity> usersEntities = usersRepository.getUsersDynamic(usersSearchRequestDTO);
+        List<UsersResponseDTO> usersResponseDTOS = new ArrayList<>();
+        for (UsersEntity usersEntity : usersEntities) {
+            UsersResponseDTO usersResponseDTO = fromUsersEntityToUsersResponseDTO(usersEntity);
+            usersResponseDTOS.add(usersResponseDTO);
+        }
+        return usersResponseDTOS;
+    }
+
+    @Override
+    public List<UsersResponseDTO> getInactiveUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO) {
+        usersSearchRequestDTO.setStatus(ActiveInactiveStatus.INACTIVE);
         List<UsersEntity> usersEntities = usersRepository.getUsersDynamic(usersSearchRequestDTO);
         List<UsersResponseDTO> usersResponseDTOS = new ArrayList<>();
         for (UsersEntity usersEntity : usersEntities) {
@@ -45,6 +58,9 @@ public class UsersServiceImpl implements UsersService {
 
     public UsersResponseDTO getAnUser(Integer id) {
         UsersEntity usersEntity = usersRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + id));
+        if (usersEntity.getStatus() == ActiveInactiveStatus.INACTIVE) {
+            throw new BadRequestException("Tài khoản vừa tìm đã bị xóa hoặc không còn hoạt động");
+        }
         return fromUsersEntityToUsersResponseDTO(usersEntity);
     }
 

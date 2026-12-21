@@ -11,7 +11,9 @@ import org.springframework.data.domain.Pageable;
 public interface CustomersService {
 
 
-    Page<CustomersResponseDTO> getCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable);
+    Page<CustomersResponseDTO> getActiveCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable);
+
+    Page<CustomersResponseDTO> getInactiveCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable);
 
     CustomersResponseDTO createANewCustomer(CustomersCreateRequestDTO customersCreateRequestDTO);
 

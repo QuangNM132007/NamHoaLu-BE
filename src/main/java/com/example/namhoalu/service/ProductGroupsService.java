@@ -8,7 +8,9 @@ import com.example.namhoalu.service.model.products_groups.ProductGroupsUpdateReq
 import java.util.List;
 
 public interface ProductGroupsService {
-    List<ProductGroupsResponseDTO> getProductGroupsDynamic(ProductGroupsSearchRequestDTO productGroupsSearchRequestDTO);
+    List<ProductGroupsResponseDTO> getActiveProductGroupsDynamic(ProductGroupsSearchRequestDTO productGroupsSearchRequestDTO);
+
+    List<ProductGroupsResponseDTO> getInactiveProductGroupsDynamic(ProductGroupsSearchRequestDTO productGroupsSearchRequestDTO);
 
     ProductGroupsResponseDTO getAProductGroup(Integer id);
 

@@ -1,6 +1,7 @@
 package com.example.namhoalu.service.impl;
 
 import com.example.namhoalu.enums.ActiveInactiveStatus;
+import com.example.namhoalu.globalexception.CustomsException.BadRequestException;
 import com.example.namhoalu.globalexception.CustomsException.DuplicateResourceException;
 import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
 import com.example.namhoalu.repositories.CustomersRepository;
@@ -28,7 +29,20 @@ public class CustomersServiceImpl implements CustomersService {
     private CustomersRepository customersRepository;
 
     @Override
-    public Page<CustomersResponseDTO> getCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable) {
+    public Page<CustomersResponseDTO> getActiveCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable) {
+        customersSearchRequestDTO.setStatus(ActiveInactiveStatus.ACTIVE);
+        Page<CustomersEntity> page = customersRepository.getCustomersDynamic(customersSearchRequestDTO, pageable);
+
+        List<CustomersResponseDTO> customersResponseDTOList = new ArrayList<>();
+        for (CustomersEntity item : page.getContent()) {
+            customersResponseDTOList.add(fromCustomersEntityToCustomersResponseDTO(item));
+        }
+        return new PageImpl<>(customersResponseDTOList, pageable, page.getTotalElements());
+    }
+
+    @Override
+    public Page<CustomersResponseDTO> getInactiveCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable) {
+        customersSearchRequestDTO.setStatus(ActiveInactiveStatus.INACTIVE);
         Page<CustomersEntity> page = customersRepository.getCustomersDynamic(customersSearchRequestDTO, pageable);
 
         List<CustomersResponseDTO> customersResponseDTOList = new ArrayList<>();
@@ -88,7 +102,7 @@ public class CustomersServiceImpl implements CustomersService {
         existingCustomerEntity.setDienThoai(StringUtils.hasText(customersUpdateRequestDTO.getDienThoai()) ? customersUpdateRequestDTO.getDienThoai().trim() : "");
         existingCustomerEntity.setDaiDien(StringUtils.hasText(customersUpdateRequestDTO.getDaiDien()) ? customersUpdateRequestDTO.getDaiDien().trim() : "");
         existingCustomerEntity.setCccd(StringUtils.hasText(customersUpdateRequestDTO.getCccd()) ? customersUpdateRequestDTO.getCccd().trim() : "");
-        
+
 
         // Không đụng vào maKh
 
@@ -111,6 +125,9 @@ public class CustomersServiceImpl implements CustomersService {
         String trimmedMaKh = maKh.trim();
         CustomersEntity customersEntity = customersRepository.findById(trimmedMaKh)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách hàng " + trimmedMaKh));
+        if (customersEntity.getStatus() == ActiveInactiveStatus.INACTIVE) {
+            throw new BadRequestException("Khách hàng vừa tìm đã bị xóa hoặc không còn hoạt động");
+        }
 
         return fromCustomersEntityToCustomersResponseDTO(customersEntity);
     }

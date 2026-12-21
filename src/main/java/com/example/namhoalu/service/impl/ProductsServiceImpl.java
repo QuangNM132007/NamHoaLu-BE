@@ -47,7 +47,15 @@ public class ProductsServiceImpl implements ProductsService {
     }
 
     @Override
-    public Page<ProductsResponseDTO> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, Pageable pageable) {
+    public Page<ProductsResponseDTO> findActiveProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, Pageable pageable) {
+        productsSearchRequestDTO.setStatus(ActiveInactiveStatus.ACTIVE);
+        Page<ProductsEntity> productsEntityPage = productsRepository.findProductsDynamic(productsSearchRequestDTO, pageable);
+        return productsEntityPage.map(this::fromProductsEntityToResponseDTO);
+    }
+
+    @Override
+    public Page<ProductsResponseDTO> findInactiveProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, Pageable pageable) {
+        productsSearchRequestDTO.setStatus(ActiveInactiveStatus.INACTIVE);
         Page<ProductsEntity> productsEntityPage = productsRepository.findProductsDynamic(productsSearchRequestDTO, pageable);
         return productsEntityPage.map(this::fromProductsEntityToResponseDTO);
     }
@@ -55,6 +63,9 @@ public class ProductsServiceImpl implements ProductsService {
     @Override
     public ProductsResponseDTO findAProduct(Integer id) {
         ProductsEntity productsEntity = productsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hàng hóa có id là " + id));
+        if (productsEntity.getStatus() == ActiveInactiveStatus.INACTIVE) {
+            throw new BadRequestException("Hàng hóa vừa tìm đã bị xóa hoặc không còn hoạt động");
+        }
         return fromProductsEntityToResponseDTO(productsEntity);
     }
 

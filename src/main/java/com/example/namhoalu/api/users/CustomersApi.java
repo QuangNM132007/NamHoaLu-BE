@@ -23,7 +23,15 @@ public class CustomersApi {
     @GetMapping("/api/users/customers")
     public ResponseEntity<Page<CustomersResponseDTO>> getCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, @PageableDefault(page = 0, size = 10, sort = "maKh", direction = Sort.Direction.ASC) Pageable pageable) {
 
-        Page<CustomersResponseDTO> customersResponseDTOPage = customersService.getCustomersDynamic(customersSearchRequestDTO, pageable);
+        Page<CustomersResponseDTO> customersResponseDTOPage = customersService.getActiveCustomersDynamic(customersSearchRequestDTO, pageable);
+
+        return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTOPage);
+    }
+
+    @GetMapping("/api/users/customers/inactive")
+    public ResponseEntity<Page<CustomersResponseDTO>> getInactiveCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, @PageableDefault(page = 0, size = 10, sort = "maKh", direction = Sort.Direction.ASC) Pageable pageable) {
+
+        Page<CustomersResponseDTO> customersResponseDTOPage = customersService.getInactiveCustomersDynamic(customersSearchRequestDTO, pageable);
 
         return ResponseEntity.status(HttpStatus.OK).body(customersResponseDTOPage);
     }

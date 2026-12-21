@@ -6,7 +6,9 @@ import com.example.namhoalu.service.model.users.*;
 import java.util.List;
 
 public interface UsersService {
-    List<UsersResponseDTO> getUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO);
+    List<UsersResponseDTO> getActiveUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO);
+
+    List<UsersResponseDTO> getInactiveUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO);
 
     UsersResponseDTO getAnUser(Integer id);
 

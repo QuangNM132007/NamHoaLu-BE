@@ -2,11 +2,13 @@ package com.example.namhoalu.repositories.customs.customsimpl;
 
 import com.example.namhoalu.repositories.customs.ContractsRepositoryCustom;
 import com.example.namhoalu.repositories.entity.ContractsEntity;
-import com.example.namhoalu.service.model.contracts.ContractsResponseDTO;
 import com.example.namhoalu.service.model.contracts.ContractsSearchRequestDTO;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
@@ -17,9 +19,9 @@ public class ContractsRepositoryCustomImpl implements ContractsRepositoryCustom 
     @PersistenceContext
     private EntityManager em;
 
-    public List<ContractsResponseDTO> findContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO) {
+    public Page<ContractsEntity> findContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO, Pageable pageable) {
 
-        StringBuilder sql = new StringBuilder("select HOPDONGTHUEKHO.* from HOPDONGTHUEKHO where 1=1 ");
+        StringBuilder sql = new StringBuilder("select HOPDONGTHUEKHO.* from HOPDONGTHUEKHO ");
         StringBuilder join = new StringBuilder();
         StringBuilder where = new StringBuilder();
 
@@ -66,11 +68,24 @@ public class ContractsRepositoryCustomImpl implements ContractsRepositoryCustom 
             where.append(" and NgayThanhLy='" + contractsSearchRequestDTO.getNgayThanhLy() + "'");
         }
         if (contractsSearchRequestDTO.getStatus() != null) {
-            where.append(" and status=" + contractsSearchRequestDTO.getStatus().name() + "'");
+            where.append(" and status='" + contractsSearchRequestDTO.getStatus().name() + "'");
         }
 
-        sql.append(join).append(where);
+        StringBuilder countSql = new StringBuilder("select count(*) from HOPDONGTHUEKHO");
+        countSql.append(join).append(" where 1=1 ").append(where);
+
+        Query countQuery = em.createNativeQuery(countSql.toString());
+        long totalElements = ((Number) countQuery.getSingleResult()).longValue();
+
+        sql.append(join).append(" where 1=1 ").append(where);
+        sql.append(" ORDER BY MaKH ASC OFFSET ")
+                .append(pageable.getOffset())
+                .append(" ROWS FETCH NEXT ")
+                .append(pageable.getPageSize())
+                .append(" ROWS ONLY");
         Query query = em.createNativeQuery(sql.toString(), ContractsEntity.class);
-        return query.getResultList();
+
+        List<ContractsEntity> contractsEntities = query.getResultList();
+        return new PageImpl<>(contractsEntities, pageable, totalElements);
     }
 }

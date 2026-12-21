@@ -22,10 +22,19 @@ public class ProductsApi {
 
     @GetMapping("/api/users/products")
     public ResponseEntity<Page<ProductsResponseDTO>> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, @PageableDefault(
-            page = 0, size = 10, sort = "MaHangHoa",
+            page = 0, size = 10, sort = "maHangHoa",
             direction = Sort.Direction.ASC
     ) Pageable pageable) {
-        Page<ProductsResponseDTO> productsResponseDTOS = productsService.findProductsDynamic(productsSearchRequestDTO, pageable);
+        Page<ProductsResponseDTO> productsResponseDTOS = productsService.findActiveProductsDynamic(productsSearchRequestDTO, pageable);
+        return ResponseEntity.ok().body(productsResponseDTOS);
+    }
+
+    @GetMapping("/api/users/products/inactive")
+    public ResponseEntity<Page<ProductsResponseDTO>> findInactiveProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, @PageableDefault(
+            page = 0, size = 10, sort = "maHangHoa",
+            direction = Sort.Direction.ASC
+    ) Pageable pageable) {
+        Page<ProductsResponseDTO> productsResponseDTOS = productsService.findInactiveProductsDynamic(productsSearchRequestDTO, pageable);
         return ResponseEntity.ok().body(productsResponseDTOS);
     }
 

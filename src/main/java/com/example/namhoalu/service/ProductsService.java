@@ -8,7 +8,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface ProductsService {
-    Page<ProductsResponseDTO> findProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, Pageable pageable);
+    Page<ProductsResponseDTO> findActiveProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, Pageable pageable);
+
+    Page<ProductsResponseDTO> findInactiveProductsDynamic(ProductsSearchRequestDTO productsSearchRequestDTO, Pageable pageable);
 
     ProductsResponseDTO findAProduct(Integer id);
 
