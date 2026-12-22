@@ -1,9 +1,6 @@
 package com.example.namhoalu.service.model.contracts;
 
-import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,26 +23,32 @@ public class ContractsCreateRequestDTO {
 
     @NotNull(message = "Diện tích không được để trống")
     @Digits(integer = 16, fraction = 2, message = "Diện tích tối đa 16 chữ số phần nguyên và 2 chữ số thập phân")
+    @PositiveOrZero(message = "Diện tích phải lớn hơn hoặc bằng 0")
     private BigDecimal dienTich;
 
     @NotNull(message = "Khối lượng 1 mét vuông không được để trống")
     @Digits(integer = 16, fraction = 2, message = "Khối lượng 1 mét vuông tối đa 16 chữ số phần nguyên và 2 chữ số thập phân")
+    @PositiveOrZero(message = "Diện tích phải lớn hơn hoặc bằng 0")
     private BigDecimal khoiLuongMotMetVuong;
 
     @NotNull(message = "Giá thuê không được để trống")
     @Digits(integer = 16, fraction = 2, message = "Giá thuê tối đa 16 chữ số phần nguyên và 2 chữ số thập phân")
+    @PositiveOrZero(message = "Diện tích phải lớn hơn hoặc bằng 0")
     private BigDecimal giaThue;
 
     @NotNull(message = "Giá thuê vượt 1 mét vuông không được để trống")
     @Digits(integer = 16, fraction = 2, message = "Giá thuê vượt 1 mét vuông tối đa 16 chữ số phần nguyên và 2 chữ số thập phân")
+    @PositiveOrZero(message = "Diện tích phải lớn hơn hoặc bằng 0")
     private BigDecimal giaThueVuotMotMetVuong;
 
     @NotNull(message = "Chi phí nhập không được để trống")
     @Digits(integer = 16, fraction = 2, message = "Chi phí nhập tối đa 16 chữ số phần nguyên và 2 chữ số thập phân")
+    @PositiveOrZero(message = "Diện tích phải lớn hơn hoặc bằng 0")
     private BigDecimal chiPhiNhap;
 
     @NotNull(message = "Chi phí xuất không được để trống")
     @Digits(integer = 16, fraction = 2, message = "Chi phí xuất tối đa 16 chữ số phần nguyên và 2 chữ số thập phân")
+    @PositiveOrZero(message = "Diện tích phải lớn hơn hoặc bằng 0")
     private BigDecimal chiPhiXuat;
 
 
