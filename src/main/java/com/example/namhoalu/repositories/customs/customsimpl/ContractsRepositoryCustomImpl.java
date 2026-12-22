@@ -19,6 +19,7 @@ public class ContractsRepositoryCustomImpl implements ContractsRepositoryCustom 
     @PersistenceContext
     private EntityManager em;
 
+    @Override
     public Page<ContractsEntity> findContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO, Pageable pageable) {
 
         StringBuilder sql = new StringBuilder("select HOPDONGTHUEKHO.* from HOPDONGTHUEKHO ");

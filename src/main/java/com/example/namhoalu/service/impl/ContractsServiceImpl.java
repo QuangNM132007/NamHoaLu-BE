@@ -37,6 +37,7 @@ public class ContractsServiceImpl implements ContractsService {
         return contractsResponseDTO;
     }
 
+    @Override
     public Page<ContractsResponseDTO> findActiveContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO, Pageable pageable) {
         contractsSearchRequestDTO.setStatus(ActiveInactiveStatus.ACTIVE);
 
@@ -45,6 +46,7 @@ public class ContractsServiceImpl implements ContractsService {
 
     }
 
+    @Override
     public ContractsResponseDTO findAContract(Integer id) {
         ContractsEntity contractsEntity = contractsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hợp đồng thuê kho với id là: " + id));
 
@@ -55,17 +57,20 @@ public class ContractsServiceImpl implements ContractsService {
         return fromContractsEntityToResponseDTO(contractsEntity);
     }
 
+    @Override
     public Page<ContractsResponseDTO> findInactiveContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO, Pageable pageable) {
         contractsSearchRequestDTO.setStatus(ActiveInactiveStatus.INACTIVE);
         Page<ContractsEntity> contractsEntityPage = contractsRepository.findContractsDynamic(contractsSearchRequestDTO, pageable);
         return contractsEntityPage.map(this::fromContractsEntityToResponseDTO);
     }
 
+    @Override
     public Page<ContractsResponseDTO> findLiquidatedContract(Pageable pageable) {
         Page<ContractsEntity> contractsEntityPage = contractsRepository.findByNgayThanhLyNotNull(pageable);
         return contractsEntityPage.map(this::fromContractsEntityToResponseDTO);
     }
 
+    @Override
     public ContractsResponseDTO createAContract(ContractsCreateRequestDTO contractsCreateRequestDTO) {
 
         if (contractsRepository.existsBySoHopDong(contractsCreateRequestDTO.getSoHopDong())) {
@@ -84,6 +89,7 @@ public class ContractsServiceImpl implements ContractsService {
         return fromContractsEntityToResponseDTO(saved);
     }
 
+    @Override
     public ContractsResponseDTO updateAContract(Integer id, ContractsUpdateRequestDTO contractsUpdateRequestDTO) {
         ContractsEntity contractsEntity = contractsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hợp đồng thuê kho với id là: " + id));
 
@@ -112,6 +118,7 @@ public class ContractsServiceImpl implements ContractsService {
         return fromContractsEntityToResponseDTO(saved);
     }
 
+    @Override
     public ContractsResponseDTO liquidateAContract(Integer id, LocalDateTime ngayThanhLy) {
         ContractsEntity contractsEntity = contractsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hợp đồng thuê kho với id là: " + id));
 
@@ -132,6 +139,7 @@ public class ContractsServiceImpl implements ContractsService {
         return fromContractsEntityToResponseDTO(saved);
     }
 
+    @Override
     public void deleteAContract(Integer id) {
         ContractsEntity contractsEntity = contractsRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hợp đồng thuê kho với id là: " + id));
 

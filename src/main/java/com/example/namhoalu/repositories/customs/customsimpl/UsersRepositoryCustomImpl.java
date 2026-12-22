@@ -15,6 +15,7 @@ public class UsersRepositoryCustomImpl implements UsersRepositoryCustom {
     @PersistenceContext
     private EntityManager em;
 
+    @Override
     public List<UsersEntity> getUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO) {
         StringBuilder sql = new StringBuilder("select * from USERS where 1=1  ");
         StringBuilder where = new StringBuilder();

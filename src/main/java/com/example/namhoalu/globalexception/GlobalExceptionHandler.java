@@ -1,9 +1,6 @@
 package com.example.namhoalu.globalexception;
 
-import com.example.namhoalu.globalexception.CustomsException.BadRequestException;
-import com.example.namhoalu.globalexception.CustomsException.DuplicateResourceException;
-import com.example.namhoalu.globalexception.CustomsException.ForbiddenException;
-import com.example.namhoalu.globalexception.CustomsException.ResourceNotFoundException;
+import com.example.namhoalu.globalexception.CustomsException.*;
 import com.example.namhoalu.globalexception.ErrorDTO.ErrorResponseDTO;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
@@ -116,5 +113,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DisabledException.class)
     public ResponseEntity<ErrorResponseDTO> handleDisabled(DisabledException ex) {
         return buildError(HttpStatus.FORBIDDEN, "Tài khoản đã bị vô hiệu hóa.");
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponseDTO> handleConflict(ConflictException ex) {
+        return buildError(HttpStatus.CONFLICT, ex.getMessage());
     }
 }

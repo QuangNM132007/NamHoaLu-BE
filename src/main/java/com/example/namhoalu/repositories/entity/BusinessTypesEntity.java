@@ -13,13 +13,13 @@ import lombok.*;
 @Table(name = "NGHIEPVU")
 public class BusinessTypesEntity {
     @Id
-    @Column(name = "MaNghiepVu")
+    @Column(name = "MaNghiepVu", nullable = false)
     private String maNghiepVu;
 
-    @Column(name = "TenNghiepVu")
+    @Column(name = "TenNghiepVu", nullable = false)
     private String tenNghiepVu;
 
-    @Column(name = "status")
+    @Column(name = "status", nullable = false)
     @Builder.Default
     @Enumerated(EnumType.STRING)
     private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;

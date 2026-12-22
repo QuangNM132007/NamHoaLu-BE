@@ -33,6 +33,7 @@ public class UsersServiceImpl implements UsersService {
         return usersResponseDTO;
     }
 
+    @Override
     public List<UsersResponseDTO> getActiveUsersDynamic(UsersSearchRequestDTO usersSearchRequestDTO) {
         usersSearchRequestDTO.setStatus(ActiveInactiveStatus.ACTIVE);
         List<UsersEntity> usersEntities = usersRepository.getUsersDynamic(usersSearchRequestDTO);
@@ -56,6 +57,7 @@ public class UsersServiceImpl implements UsersService {
         return usersResponseDTOS;
     }
 
+    @Override
     public UsersResponseDTO getAnUser(Integer id) {
         UsersEntity usersEntity = usersRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + id));
         if (usersEntity.getStatus() == ActiveInactiveStatus.INACTIVE) {
@@ -64,6 +66,7 @@ public class UsersServiceImpl implements UsersService {
         return fromUsersEntityToUsersResponseDTO(usersEntity);
     }
 
+    @Override
     public UsersResponseDTO createAnUser(UsersCreateRequestDTO usersCreateRequestDTO) {
         String email = usersCreateRequestDTO.getEmail().trim().toLowerCase();
         if (usersRepository.existsByEmail(email)) {
@@ -84,6 +87,7 @@ public class UsersServiceImpl implements UsersService {
         return usersResponseDTO;
     }
 
+    @Override
     public UsersResponseDTO updateAnUser(Integer id, UsersUpdateRequestDTO usersUpdateRequestDTO) {
         UsersEntity usersEntity = usersRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + id));
@@ -110,6 +114,7 @@ public class UsersServiceImpl implements UsersService {
         return fromUsersEntityToUsersResponseDTO(usersEntity);
     }
 
+    @Override
     public void deleteAnUser(Integer id) {
         UsersEntity usersEntity = usersRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + id));
         if (usersEntity.getRole().equalsIgnoreCase("ADMIN")) {
@@ -119,6 +124,7 @@ public class UsersServiceImpl implements UsersService {
         usersRepository.save(usersEntity);
     }
 
+    @Override
     public UsersResponseDTO updateAnUserForUser(Integer id, UsersSelfUpdateDTO usersSelfUpdateDTO) {
         UsersEntity usersEntity = usersRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + id));
 
@@ -136,6 +142,7 @@ public class UsersServiceImpl implements UsersService {
         return fromUsersEntityToUsersResponseDTO(usersEntity);
     }
 
+    @Override
     public void changeMyPassword(CustomUserDetails currentUser, UsersRequestPasswordDTO usersRequestPasswordDTO) {
         UsersEntity usersEntity = usersRepository.findById(currentUser.getId()).orElseThrow(() -> new ResourceNotFoundException("Không tồn tại user với id = " + currentUser.getId()));
 
