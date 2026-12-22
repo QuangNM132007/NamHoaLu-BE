@@ -17,7 +17,7 @@ public class ContractsCreateRequestDTO {
     @NotBlank(message = "Số hợp đồng không được để trống")
     private String soHopDong;
 
-    private LocalDateTime Ngay;
+    private LocalDateTime ngay;
 
     @NotBlank(message = "Mã khách hàng không được để trống")
     private String maKh;

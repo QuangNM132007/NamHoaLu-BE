@@ -68,14 +68,14 @@ public class ContractsRepositoryCustomImpl implements ContractsRepositoryCustom 
             where.append(" and NgayThanhLy='" + contractsSearchRequestDTO.getNgayThanhLy() + "'");
         }
         if (contractsSearchRequestDTO.getStatus() != null) {
-            where.append(" and status='" + contractsSearchRequestDTO.getStatus().name() + "'");
+            where.append(" and HOPDONGTHUEKHO.status='" + contractsSearchRequestDTO.getStatus().name() + "'");
         }
 
         Query countQuery = em.createNativeQuery("select count(*) from HOPDONGTHUEKHO" + join + " where 1=1 " + where);
         long totalElements = ((Number) countQuery.getSingleResult()).longValue();
 
         sql.append(join).append(" where 1=1 ").append(where);
-        sql.append(" ORDER BY MaKH ASC OFFSET ")
+        sql.append(" ORDER BY HOPDONGTHUEKHO.MaKH ASC OFFSET ")
                 .append(pageable.getOffset())
                 .append(" ROWS FETCH NEXT ")
                 .append(pageable.getPageSize())
