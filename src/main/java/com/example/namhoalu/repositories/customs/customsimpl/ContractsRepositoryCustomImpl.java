@@ -71,10 +71,7 @@ public class ContractsRepositoryCustomImpl implements ContractsRepositoryCustom 
             where.append(" and status='" + contractsSearchRequestDTO.getStatus().name() + "'");
         }
 
-        StringBuilder countSql = new StringBuilder("select count(*) from HOPDONGTHUEKHO");
-        countSql.append(join).append(" where 1=1 ").append(where);
-
-        Query countQuery = em.createNativeQuery(countSql.toString());
+        Query countQuery = em.createNativeQuery("select count(*) from HOPDONGTHUEKHO" + join + " where 1=1 " + where);
         long totalElements = ((Number) countQuery.getSingleResult()).longValue();
 
         sql.append(join).append(" where 1=1 ").append(where);

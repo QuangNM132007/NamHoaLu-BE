@@ -6,5 +6,6 @@ import com.example.namhoalu.repositories.entity.CustomersEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CustomersRepository extends JpaRepository<CustomersEntity, String>, CustomersRepositoryCustom {
-    boolean existsByMaKhAndStatus(String maKh, ActiveInactiveStatus activeInactiveStatus);
+
+    CustomersEntity findByMaKhAndStatus(String maKh, ActiveInactiveStatus activeInactiveStatus);
 }

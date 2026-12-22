@@ -51,21 +51,21 @@ public class ContractsCreateRequestDTO {
 
     private LocalDateTime tuNgay;
     private LocalDateTime denNgay;
-   
+
 
     @AssertTrue(message = "Ngày kết thúc không được nhỏ hơn ngày bắt đầu")
     boolean isDateRangeValid() {
         if (tuNgay == null || denNgay == null) {
             return true;
         }
-        return tuNgay.isBefore(denNgay);
+        return !denNgay.isBefore(tuNgay);
     }
 
-    @AssertTrue(message = "Ngày thanh lý không được nhỏ hơn ngày bắt đầu")
-    boolean isLiquidationDateValid() {
-        if (tuNgay == null || ngayThanhLy == null) {
-            return true;
-        }
-        return tuNgay.isBefore(ngayThanhLy);
-    }
+//    @AssertTrue(message = "Ngày thanh lý không được nhỏ hơn ngày bắt đầu")
+//    boolean isLiquidationDateValid() {
+//        if (tuNgay == null || ngayThanhLy == null) {
+//            return true;
+//        }
+//        return tuNgay.isBefore(ngayThanhLy);
+//    }
 }

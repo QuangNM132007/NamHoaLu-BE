@@ -61,6 +61,11 @@ public class ContractsServiceImpl implements ContractsService {
         return contractsEntityPage.map(this::fromContractsEntityToResponseDTO);
     }
 
+    public Page<ContractsResponseDTO> findLiquidatedContract(Pageable pageable) {
+        Page<ContractsEntity> contractsEntityPage = contractsRepository.findByNgayThanhLyNotNull(pageable);
+        return contractsEntityPage.map(this::fromContractsEntityToResponseDTO);
+    }
+
     public ContractsResponseDTO createAContract(ContractsCreateRequestDTO contractsCreateRequestDTO) {
 
         if (contractsRepository.existsBySoHopDong(contractsCreateRequestDTO.getSoHopDong())) {

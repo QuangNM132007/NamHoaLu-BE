@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,9 +24,9 @@ public class ContractsApi {
     @Autowired
     private ContractsService contractsService;
 
-    @GetMapping("/api/users/active-contracts")
+    @GetMapping("/api/users/contracts")
     public ResponseEntity<Page<ContractsResponseDTO>> getActiveContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO, @PageableDefault(
-            page = 0, size = 10, sort = "maKh",
+            page = 0, size = 10, sort = "id",
             direction = Sort.Direction.ASC
     ) Pageable pageable) {
 
@@ -33,12 +34,21 @@ public class ContractsApi {
         return ResponseEntity.ok().body(contractsResponseDTOS);
     }
 
-    @GetMapping("/api/users/inactive-contracts")
+    @GetMapping("/api/users/contracts/inactive")
     public ResponseEntity<Page<ContractsResponseDTO>> getInactiveContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO, @PageableDefault(
-            page = 0, size = 10, sort = "maKh",
+            page = 0, size = 10, sort = "id",
             direction = Sort.Direction.ASC
     ) Pageable pageable) {
         Page<ContractsResponseDTO> contractsResponseDTOS = contractsService.findInactiveContractsDynamic(contractsSearchRequestDTO, pageable);
+        return ResponseEntity.ok().body(contractsResponseDTOS);
+    }
+
+    @GetMapping("/api/users/liquidated-contracts")
+    public ResponseEntity<Page<ContractsResponseDTO>> getLiquidatedContracts(@PageableDefault(
+            page = 0, size = 10, sort = "id",
+            direction = Sort.Direction.ASC
+    ) Pageable pageable) {
+        Page<ContractsResponseDTO> contractsResponseDTOS = contractsService.findLiquidatedContract(pageable);
         return ResponseEntity.ok().body(contractsResponseDTOS);
     }
 
@@ -61,7 +71,7 @@ public class ContractsApi {
     }
 
     @PatchMapping("/api/users/contracts/{id}/liquidate")
-    public ResponseEntity<ContractsResponseDTO> liquidateAContract(@PathVariable(value = "id") Integer id, LocalDateTime ngayThanhLy) {
+    public ResponseEntity<ContractsResponseDTO> liquidateAContract(@PathVariable(value = "id") Integer id, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime ngayThanhLy) {
         ContractsResponseDTO contractsResponseDTO = contractsService.liquidateAContract(id, ngayThanhLy);
         return ResponseEntity.ok().body(contractsResponseDTO);
     }

@@ -4,16 +4,19 @@ import com.example.namhoalu.service.model.contracts.ContractsCreateRequestDTO;
 import com.example.namhoalu.service.model.contracts.ContractsResponseDTO;
 import com.example.namhoalu.service.model.contracts.ContractsSearchRequestDTO;
 import com.example.namhoalu.service.model.contracts.ContractsUpdateRequestDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 public interface ContractsService {
-    List<ContractsResponseDTO> findActiveContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO);
+    Page<ContractsResponseDTO> findActiveContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO, Pageable pageable);
 
     ContractsResponseDTO findAContract(Integer id);
 
-    List<ContractsResponseDTO> findInactiveContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO);
+    Page<ContractsResponseDTO> findInactiveContractsDynamic(ContractsSearchRequestDTO contractsSearchRequestDTO, Pageable pageable);
+
+    Page<ContractsResponseDTO> findLiquidatedContract(Pageable pageable);
 
     ContractsResponseDTO createAContract(ContractsCreateRequestDTO contractsCreateRequestDTO);
 
@@ -22,4 +25,6 @@ public interface ContractsService {
     ContractsResponseDTO liquidateAContract(Integer id, LocalDateTime ngayThanhLy);
 
     void deleteAContract(Integer id);
+
+
 }
