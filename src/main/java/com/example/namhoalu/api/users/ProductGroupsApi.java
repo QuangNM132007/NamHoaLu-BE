@@ -56,7 +56,7 @@ public class ProductGroupsApi {
 
     // api dùng để xóa tất cả products trong productgroup này
     @DeleteMapping("/api/users/product-groups/{id}/products")
-    public ResponseEntity<?> deleteAllProductsInProductGroup(@PathVariable(value = "id") Integer id) {
+    public ResponseEntity<Void> deleteAllProductsInProductGroup(@PathVariable(value = "id") Integer id) {
         productGroupsService.deleteAllProductsInProductGroup(id);
         return ResponseEntity.noContent().build();
     }

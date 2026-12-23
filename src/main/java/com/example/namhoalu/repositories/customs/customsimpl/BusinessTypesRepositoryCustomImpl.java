@@ -26,8 +26,8 @@ public class BusinessTypesRepositoryCustomImpl implements BusinessTypesRepositor
         if (StringUtils.hasText(businessTypesSearchRequestDTO.getTenNghiepVu())) {
             where.append(" and TenNghiepVu like N'%" + businessTypesSearchRequestDTO.getTenNghiepVu() + "%'");
         }
-        if (businessTypesSearchRequestDTO.getActiveInactiveStatus() != null) {
-            where.append(" and Status = '" + businessTypesSearchRequestDTO.getActiveInactiveStatus().name() + "'");
+        if (businessTypesSearchRequestDTO.getStatus() != null) {
+            where.append(" and Status = '" + businessTypesSearchRequestDTO.getStatus().name() + "'");
         }
         sql.append(where);
 

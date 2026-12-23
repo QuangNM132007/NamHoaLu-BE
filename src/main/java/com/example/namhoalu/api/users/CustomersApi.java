@@ -58,7 +58,7 @@ public class CustomersApi {
     }
 
     @DeleteMapping("/api/users/customers/{maKh}")
-    public ResponseEntity<CustomersResponseDTO> deleteACustomer(@PathVariable(name = "maKh") String maKh) {
+    public ResponseEntity<Void> deleteACustomer(@PathVariable(name = "maKh") String maKh) {
         customersService.deleteACustomer(maKh);
         return ResponseEntity.noContent().build();
     }

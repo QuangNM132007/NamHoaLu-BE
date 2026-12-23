@@ -49,7 +49,7 @@ public class AdminsUserApi {
     }
 
     @DeleteMapping("/api/admin/users/{id}")
-    public ResponseEntity<UsersResponseDTO> deleteAnUser(@PathVariable(value = "id") Integer id) {
+    public ResponseEntity<Void> deleteAnUser(@PathVariable(value = "id") Integer id) {
         usersService.deleteAnUser(id);
         return ResponseEntity.noContent().build();
     }

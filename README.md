@@ -75,6 +75,9 @@ Boot & SQL Server.
 | `NHOMHANGHOA` |   ✅   |            ✅            |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
 | `HANGHOA`        |   ✅   | ✅ (+ Custom + Pageable) |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
 | `HOPDONGTHUEKHO` |   ✅   | ✅ (+ Custom + Pageable) |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
+| `NGHIEPVU`       |   ✅   |      ✅ (+ Custom)       |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
+| `CUNGDUONG`      |   ✅   |      ✅ (+ Custom)       |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
+| `XE`             |   ✅   |      ✅ (+ Custom)       |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
 | `HANGHOAKHAC`    |   ⬜   |            ⬜            |                      ⬜                      |            ⬜            | Chưa làm                                    |
 
 ---
@@ -154,6 +157,42 @@ Boot & SQL Server.
 | `PATCH`  | `/api/users/contracts/{id}/liquidate`   | Thanh lý hợp đồng (truyền query param `ngayThanhLy` chuẩn ISO, đổi `status = INACTIVE`)                    |
 | `DELETE` | `/api/users/contracts/{id}`             | Xóa mềm hợp đồng (`status = INACTIVE`, `204 No Content`)                                                   |
 
+### 5.8. Quản lý Nghiệp vụ (`BusinessTypesApi`)
+
+| Method   | Endpoint                                        | Mô tả                                                                        |
+|:---------|:------------------------------------------------|:-----------------------------------------------------------------------------|
+| `GET`    | `/api/users/business-types`                     | Tìm kiếm động danh sách nghiệp vụ `ACTIVE`                                   |
+| `GET`    | `/api/users/business-types/inactive`            | Tìm kiếm động danh sách nghiệp vụ `INACTIVE`                                 |
+| `GET`    | `/api/users/business-types/{maNghiepVu}`        | Lấy chi tiết 1 nghiệp vụ `ACTIVE` theo `maNghiepVu`                          |
+| `POST`   | `/api/users/business-types`                     | Tạo mới nghiệp vụ (`201 Created`, kiểm tra trùng mã `ACTIVE` / `INACTIVE`)   |
+| `PUT`    | `/api/users/business-types/{maNghiepVu}`        | Cập nhật tên nghiệp vụ theo `maNghiepVu`                                     |
+| `PATCH`  | `/api/users/business-types/{maNghiepVu}/restore`| Khôi phục nghiệp vụ đã xóa mềm (`INACTIVE` → `ACTIVE`)                       |
+| `DELETE` | `/api/users/business-types/{maNghiepVu}`        | Xóa mềm nghiệp vụ (`status = INACTIVE`, `204 No Content`)                    |
+
+### 5.9. Quản lý Cung đường (`RoutesApi`)
+
+| Method   | Endpoint                           | Mô tả                                                               |
+|:---------|:-----------------------------------|:--------------------------------------------------------------------|
+| `GET`    | `/api/users/routes`                | Tìm kiếm động danh sách cung đường `ACTIVE`                         |
+| `GET`    | `/api/users/routes/inactive`       | Tìm kiếm động danh sách cung đường `INACTIVE`                       |
+| `GET`    | `/api/users/routes/{id}`           | Lấy chi tiết 1 cung đường `ACTIVE` theo `id`                        |
+| `POST`   | `/api/users/routes`                | Tạo mới cung đường (`201 Created`)                                  |
+| `PUT`    | `/api/users/routes/{id}`           | Cập nhật thông tin cung đường theo `id`                             |
+| `PATCH`  | `/api/users/routes/{id}/restore`   | Khôi phục cung đường đã xóa mềm (`INACTIVE` → `ACTIVE`)             |
+| `DELETE` | `/api/users/routes/{id}`           | Xóa mềm cung đường (`status = INACTIVE`, `204 No Content`)          |
+
+### 5.10. Quản lý Xe vận chuyển (`VehiclesApi`)
+
+| Method   | Endpoint                                | Mô tả                                                                      |
+|:---------|:----------------------------------------|:---------------------------------------------------------------------------|
+| `GET`    | `/api/users/vehicles`                   | Tìm kiếm động danh sách xe `ACTIVE`                                        |
+| `GET`    | `/api/users/vehicles/inactive`          | Tìm kiếm động danh sách xe `INACTIVE`                                      |
+| `GET`    | `/api/users/vehicles/{soXe}`            | Lấy chi tiết 1 xe `ACTIVE` theo `soXe`                                     |
+| `POST`   | `/api/users/vehicles`                   | Tạo mới xe (`201 Created`, kiểm tra trùng `soXe` `ACTIVE` / `INACTIVE`)    |
+| `PUT`    | `/api/users/vehicles/{soXe}`            | Cập nhật loại xe / tải trọng theo `soXe`                                   |
+| `PATCH`  | `/api/users/vehicles/{soXe}/restore`    | Khôi phục xe đã xóa mềm (`INACTIVE` → `ACTIVE`)                            |
+| `DELETE` | `/api/users/vehicles/{soXe}`            | Xóa mềm xe (`status = INACTIVE`, `204 No Content`)                         |
+
 ---
 
 ## 6. Bảo mật, CORS & Xử lý lỗi
@@ -175,14 +214,6 @@ Boot & SQL Server.
 ## 7. Lộ trình & Việc cần làm tiếp (TODO)
 
 ### Giai đoạn 1: Các bước nghiệp vụ lõi còn lại *(ưu tiên làm theo thứ tự)*
-
-#### Bước 2. Danh mục phụ (`NGHIEPVU`, `CUNGDUONG`, `XE`)
-- [ ] **Flyway:** Tạo `V3__create_master_categories.sql` tạo cả 3 bảng cùng lúc.
-- [ ] **Code:** CRUD cơ bản + xóa mềm giống `NHOMHANGHOA` (làm khóa ngoại cho Bước 3 & Bước 4).
-- **API dự kiến:**
-  - **Nghiệp vụ (`NGHIEPVU`):** `GET/POST /api/users/business-types`, `GET/PUT/DELETE /api/users/business-types/{id}`
-  - **Cung đường (`CUNGDUONG`):** `GET/POST /api/users/routes`, `GET/PUT/DELETE /api/users/routes/{id}`
-  - **Xe vận chuyển (`XE`):** `GET/POST /api/users/vehicles`, `GET/PUT/DELETE /api/users/vehicles/{id}`
 
 #### Bước 3. Phiếu Nhập / Xuất kho (`NHAPXUAT` + `NHAPXUAT_CHITIET`) *(quan trọng nhất)*
 - [ ] **Flyway:** Tạo `V4__create_nhap_xuat.sql` tạo bảng header `NHAPXUAT` (FK: `KHACHHANG`, `HOPDONGTHUEKHO`, `NGHIEPVU`) và `NHAPXUAT_CHITIET` (FK: `NHAPXUAT`, `HANGHOA`).

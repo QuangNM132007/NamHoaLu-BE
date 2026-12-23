@@ -16,5 +16,5 @@ public class RoutesResponseDTO {
     private BigDecimal cuocPhi;
     private BigDecimal khoangCach;
     private BigDecimal taiTrongXe;
-    private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
+    private ActiveInactiveStatus status;
 }

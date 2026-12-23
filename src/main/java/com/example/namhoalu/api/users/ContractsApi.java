@@ -77,7 +77,7 @@ public class ContractsApi {
     }
 
     @DeleteMapping("/api/users/contracts/{id}")
-    public ResponseEntity<ContractsResponseDTO> deleteAContract(@PathVariable(value = "id") Integer id) {
+    public ResponseEntity<Void> deleteAContract(@PathVariable(value = "id") Integer id) {
         contractsService.deleteAContract(id);
         return ResponseEntity.noContent().build();
     }

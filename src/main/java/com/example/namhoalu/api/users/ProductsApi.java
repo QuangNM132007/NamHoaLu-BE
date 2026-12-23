@@ -58,7 +58,7 @@ public class ProductsApi {
     }
 
     @DeleteMapping("/api/users/products/{id}")
-    public ResponseEntity<ProductsResponseDTO> deleteAProduct(@PathVariable(value = "id") Integer id) {
+    public ResponseEntity<Void> deleteAProduct(@PathVariable(value = "id") Integer id) {
         productsService.deleteAProduct(id);
         return ResponseEntity.noContent().build();
     }

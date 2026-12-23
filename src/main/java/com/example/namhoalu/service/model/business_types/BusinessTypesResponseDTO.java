@@ -11,5 +11,5 @@ import lombok.*;
 public class BusinessTypesResponseDTO {
     private String maNghiepVu;
     private String tenNghiepVu;
-    private ActiveInactiveStatus activeInactiveStatus;
+    private ActiveInactiveStatus status;
 }

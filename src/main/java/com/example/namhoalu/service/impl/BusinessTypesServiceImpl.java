@@ -23,19 +23,19 @@ public class BusinessTypesServiceImpl implements BusinessTypesService {
     private BusinessTypesRepository businessTypesRepository;
 
     private BusinessTypesResponseDTO fromBusinessTypesEntityToResponseDTO(BusinessTypesEntity businessTypesEntity) {
-        return BusinessTypesResponseDTO.builder().maNghiepVu(businessTypesEntity.getMaNghiepVu()).tenNghiepVu(businessTypesEntity.getTenNghiepVu()).activeInactiveStatus(businessTypesEntity.getStatus()).build();
+        return BusinessTypesResponseDTO.builder().maNghiepVu(businessTypesEntity.getMaNghiepVu()).tenNghiepVu(businessTypesEntity.getTenNghiepVu()).status(businessTypesEntity.getStatus()).build();
     }
 
     @Override
     public List<BusinessTypesResponseDTO> findActiveBusinessTypesDynamic(BusinessTypesSearchRequestDTO businessTypesSearchRequestDTO) {
-        businessTypesSearchRequestDTO.setActiveInactiveStatus(ActiveInactiveStatus.ACTIVE);
+        businessTypesSearchRequestDTO.setStatus(ActiveInactiveStatus.ACTIVE);
         List<BusinessTypesEntity> businessTypesEntities = businessTypesRepository.getBusinessTypesDynamic(businessTypesSearchRequestDTO);
         return businessTypesEntities.stream().map(this::fromBusinessTypesEntityToResponseDTO).toList();
     }
 
     @Override
     public List<BusinessTypesResponseDTO> findInactiveBusinessTypesDynamic(BusinessTypesSearchRequestDTO businessTypesSearchRequestDTO) {
-        businessTypesSearchRequestDTO.setActiveInactiveStatus(ActiveInactiveStatus.INACTIVE);
+        businessTypesSearchRequestDTO.setStatus(ActiveInactiveStatus.INACTIVE);
         List<BusinessTypesEntity> businessTypesEntities = businessTypesRepository.getBusinessTypesDynamic(businessTypesSearchRequestDTO);
         return businessTypesEntities.stream().map(this::fromBusinessTypesEntityToResponseDTO).toList();
     }
@@ -60,7 +60,7 @@ public class BusinessTypesServiceImpl implements BusinessTypesService {
     public BusinessTypesResponseDTO reactivateABusinessType(String maNghiepVu) {
         BusinessTypesEntity businessTypesEntity = businessTypesRepository.findByMaNghiepVuAndStatus(maNghiepVu, ActiveInactiveStatus.INACTIVE).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nghiệp vụ với mã nghiệp vụ là " + maNghiepVu));
 
-        businessTypesEntity.setStatus(ActiveInactiveStatus.INACTIVE);
+        businessTypesEntity.setStatus(ActiveInactiveStatus.ACTIVE);
         BusinessTypesEntity saved = businessTypesRepository.save(businessTypesEntity);
         return fromBusinessTypesEntityToResponseDTO(saved);
     }
@@ -86,6 +86,6 @@ public class BusinessTypesServiceImpl implements BusinessTypesService {
         BusinessTypesEntity businessTypesEntity = businessTypesRepository.findByMaNghiepVuAndStatus(maNghiepVu, ActiveInactiveStatus.ACTIVE).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nghiệp vụ với mã nghiệp vụ là " + maNghiepVu));
 
         businessTypesEntity.setStatus(ActiveInactiveStatus.INACTIVE);
-        
+
     }
 }

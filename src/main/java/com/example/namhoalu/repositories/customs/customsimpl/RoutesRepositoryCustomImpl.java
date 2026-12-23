@@ -1,10 +1,11 @@
 package com.example.namhoalu.repositories.customs.customsimpl;
 
 import com.example.namhoalu.repositories.customs.RoutesRepositoryCustom;
-import com.example.namhoalu.service.model.routes.RoutesResponseDTO;
+import com.example.namhoalu.repositories.entity.RoutesEntity;
 import com.example.namhoalu.service.model.routes.RoutesSearchRequestDTO;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
@@ -17,7 +18,7 @@ public class RoutesRepositoryCustomImpl implements RoutesRepositoryCustom {
     private EntityManager em;
 
     @Override
-    public List<RoutesResponseDTO> findRoutesDynamic(RoutesSearchRequestDTO routesSearchRequestDTO) {
+    public List<RoutesEntity> findRoutesDynamic(RoutesSearchRequestDTO routesSearchRequestDTO) {
         StringBuilder sql = new StringBuilder("select CUNGDUONG.* FROM CUNGDUONG WHERE 1=1 ");
         StringBuilder where = new StringBuilder();
 
@@ -34,7 +35,11 @@ public class RoutesRepositoryCustomImpl implements RoutesRepositoryCustom {
             where.append(" and TaiTrongXe = " + routesSearchRequestDTO.getTaiTrongXe());
         }
         if (routesSearchRequestDTO.getStatus() != null) {
-            where.append(" and Status = " + routesSearchRequestDTO.getStatus().name());
+            where.append(" and Status = '" + routesSearchRequestDTO.getStatus().name() + "'");
         }
+
+        sql.append(where);
+        Query query = em.createNativeQuery(sql.toString(), RoutesEntity.class);
+        return query.getResultList();
     }
 }

@@ -9,5 +9,5 @@ import lombok.Setter;
 public class BusinessTypesSearchRequestDTO {
     private String maNghiepVu;
     private String tenNghiepVu;
-    private ActiveInactiveStatus activeInactiveStatus;
+    private ActiveInactiveStatus status;
 }

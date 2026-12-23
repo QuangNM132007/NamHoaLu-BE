@@ -36,7 +36,7 @@ public class BusinessTypesApi {
         return ResponseEntity.status(HttpStatus.CREATED).body(businessTypesResponseDTO);
     }
 
-    @PatchMapping("/api/users/business-types/{maNghiepVu}")
+    @PatchMapping("/api/users/business-types/{maNghiepVu}/restore")
     public ResponseEntity<BusinessTypesResponseDTO> reactivateABusinessType(@PathVariable(value = "maNghiepVu") String maNghiepVu) {
         BusinessTypesResponseDTO businessTypesResponseDTO = businessTypesService.reactivateABusinessType(maNghiepVu);
         return ResponseEntity.ok().body(businessTypesResponseDTO);
@@ -55,7 +55,7 @@ public class BusinessTypesApi {
     }
 
     @DeleteMapping("/api/users/business-types/{maNghiepVu}")
-    public ResponseEntity<?> deleteABusinessType(@PathVariable(value = "maNghiepVu") String maNghiepVu) {
+    public ResponseEntity<Void> deleteABusinessType(@PathVariable(value = "maNghiepVu") String maNghiepVu) {
         businessTypesService.deleteABusinessType(maNghiepVu);
         return ResponseEntity.noContent().build();
     }
