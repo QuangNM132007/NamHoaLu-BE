@@ -50,4 +50,10 @@ public class CustomersEntity {
 
     @OneToMany(mappedBy = "customersEntity")
     private List<ContractsEntity> contractsEntities;
+
+    @OneToMany(mappedBy = "khachHangThue")
+    private List<WarehouseSlipsEntity> warehouseSlipsEntitiesKhachHangThue;
+
+    @OneToMany(mappedBy = "khachHang")
+    private List<WarehouseSlipsEntity> warehouseSlipsEntitiesKhachHang;
 }

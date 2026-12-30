@@ -19,16 +19,52 @@ Boot & SQL Server.
 
 ---
 
-## 2. Chạy dự án & Swagger UI
+## 2. Hướng dẫn chạy dự án & Flyway Migration
 
-1. Đảm bảo SQL Server đang chạy ở `localhost:1433` và đã tạo sẵn database `NamHoaLu`.
-2. Copy file `.env.example` thành `.env` ở thư mục gốc và điền các biến môi trường (`DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`). File `.env` đã nằm trong `.gitignore`.
-3. Chạy ứng dụng (Flyway sẽ tự động chạy migration từ `src/main/resources/db/migration/`, và `DataInitializer` tự khởi tạo tài khoản `ADMIN` mặc định nếu chưa tồn tại):
-   ```bash
-   ./mvnw spring-boot:run
-   ```
-4. Mở Swagger UI để test API (hỗ trợ nút **Authorize** dán JWT Bearer Token):
-   - `http://localhost:8080/swagger-ui/index.html`
+### 2.1. Yêu cầu môi trường
+- **JDK 25**
+- **Microsoft SQL Server** chạy ở `localhost:1433`
+- Tạo sẵn database trống tên **`NamHoaLu`** (Flyway chỉ chạy migration bên trong DB đã tồn tại, không tự tạo database):
+  ```sql
+  CREATE DATABASE NamHoaLu;
+  ```
+
+### 2.2. Cấu hình biến môi trường (`.env`)
+Copy file `.env.example` thành `.env` tại thư mục gốc (`.env` đã được khai báo trong `.gitignore` nên không bị đẩy lên Git):
+```properties
+DB_USERNAME=sa
+DB_PASSWORD=your_sqlserver_password
+JWT_SECRET=your_very_long_jwt_secret_key_at_least_32_chars
+ADMIN_USERNAME=admin
+ADMIN_EMAIL=admin@namhoalu.com
+ADMIN_PASSWORD=your_admin_password
+```
+
+### 2.3. Khởi chạy & Cơ chế Flyway Migration
+Chạy ứng dụng:
+```bash
+./mvnw spring-boot:run
+```
+Khi khởi động, Spring Boot sẽ tự động thực hiện theo thứ tự:
+1. **Flyway** quét `src/main/resources/db/migration/`, tạo bảng lịch sử `dbo.flyway_schema_history` và chạy lần lượt các file migration chưa áp dụng:
+   | Version | File migration | Nội dung |
+   | :--- | :--- | :--- |
+   | `V1` | `V1__init.sql` | Tạo `USERS`, `KHACHHANG`, `NHOMHANGHOA`, `HANGHOA` + seed data mẫu |
+   | `V2` | `V2__create_hop_dong_thue_kho.sql` | Tạo `HOPDONGTHUEKHO` + FK sang `KHACHHANG` & `CHECK` constraint |
+   | `V3` | `V3__create_master_categories.sql` | Tạo `NGHIEPVU`, `CUNGDUONG`, `XE` |
+   | `V4` | `V4__create_nhap_xuat.sql` | Tạo `NHAPXUAT`, `NHAPXUAT_CHITIET` |
+   | `V5` | `V5__create_don_hang_dieu_van.sql` | Tạo `DONHANG`, `DONHANG_CHITIET`, `DIEUVAN`, `DIEUVAN_CHITIET` + gắn FK cho `NHAPXUAT` & Indexes |
+2. **Hibernate** chạy ở chế độ `ddl-auto=validate` để đối chiếu toàn bộ JPA Entity khớp 100% với schema vừa migrate.
+3. **`DataInitializer`** tự động khởi tạo tài khoản `ADMIN` mặc định từ biến `ADMIN_*` trong `.env` (nếu email chưa tồn tại).
+
+> **Lưu ý khi làm việc với Flyway:**
+> - **Không chỉnh sửa file `V*__*.sql` đã chạy thành công** trên DB (sẽ gây lỗi `Validate failed: Migrations have failed validation / checksum mismatch`). Mọi thay đổi schema mới hãy tạo file tăng version tiếp theo (`V6__...sql`).
+> - Nếu gắn Flyway vào một DB đã có bảng sẵn từ trước, dự án đã bật sẵn `spring.flyway.baseline-on-migrate=true`.
+> - Kiểm tra lịch sử migration trong SQL Server bằng lệnh: `SELECT * FROM dbo.flyway_schema_history;`
+
+### 2.4. Swagger UI
+Mở trình duyệt để test API (hỗ trợ nút **Authorize** dán JWT Bearer Token):
+- `http://localhost:8080/swagger-ui/index.html`
 
 ---
 
@@ -37,7 +73,7 @@ Boot & SQL Server.
 ```text
 ├── api/
 │   ├── admin/                 # Controller cho quản trị (Users)
-│   └── users/                 # Controller cho user (tài khoản cá nhân, Customers, ProductGroups, Products)
+│   └── users/                 # Controller cho user (Self, Customers, ProductGroups, Products, Contracts, BusinessTypes, Routes, Vehicles)
 ├── config/
 │   ├── OpenApiConfig.java     # Cấu hình Swagger UI + Bearer JWT
 │   └── DataInitializer.java   # Tự động khởi tạo tài khoản ADMIN mặc định từ .env
@@ -48,8 +84,8 @@ Boot & SQL Server.
 │   ├── CustomsException/      # BadRequest, DuplicateResource, Forbidden, ResourceNotFound
 │   └── ErrorDTO/              # ErrorResponseDTO chuẩn hóa JSON lỗi
 ├── repositories/
-│   ├── entity/                # JPA Entities (UsersEntity, CustomersEntity, ProductGroupsEntity, ProductsEntity)
-│   ├── customs/               # Custom Repository (tìm kiếm động cho Users, Customers, Products)
+│   ├── entity/                # JPA Entities (10 entities hiện tại)
+│   ├── customs/               # Custom Repository (tìm kiếm động + phân trang SQL Server)
 │   └── *Repository.java       # Spring Data JPA Repositories
 ├── security/
 │   ├── AuthController.java    # Đăng ký & Đăng nhập trả JWT
@@ -66,19 +102,194 @@ Boot & SQL Server.
 
 ---
 
-## 4. Tiến độ các bảng Database & Module
+## 4. Sơ đồ Cơ sở dữ liệu (ERD)
 
-| Bảng DB       | Entity |        Repository        |                   Service                    |      API Controller      | Trạng thái                                  |
-|:--------------|:------:|:------------------------:|:--------------------------------------------:|:------------------------:|:--------------------------------------------|
-| `USERS`       |   ✅   |      ✅ (+ Custom)       |                      ✅                      | ✅ (Auth + Admin + Self) | Đã hoàn thành                               |
-| `KHACHHANG`   |   ✅   | ✅ (+ Custom + Pageable) |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
-| `NHOMHANGHOA` |   ✅   |            ✅            |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
-| `HANGHOA`        |   ✅   | ✅ (+ Custom + Pageable) |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
-| `HOPDONGTHUEKHO` |   ✅   | ✅ (+ Custom + Pageable) |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
-| `NGHIEPVU`       |   ✅   |      ✅ (+ Custom)       |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
-| `CUNGDUONG`      |   ✅   |      ✅ (+ Custom)       |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
-| `XE`             |   ✅   |      ✅ (+ Custom)       |                      ✅                      |     ✅ (Users CRUD)      | Đã hoàn thành                               |
-| `HANGHOAKHAC`    |   ⬜   |            ⬜            |                      ⬜                      |            ⬜            | Chưa làm                                    |
+Sơ đồ ERD hiện tại tổng hợp toàn bộ 14 bảng đã được định nghĩa trong Flyway (`V1` → `V5`):
+
+```mermaid
+erDiagram
+    USERS {
+        int id PK
+        nvarchar username
+        nvarchar email UK
+        nvarchar role
+        nvarchar status
+    }
+
+    KHACHHANG {
+        nvarchar MaKH PK
+        nvarchar TenKH
+        nvarchar MST
+        nvarchar DienThoai
+        nvarchar status
+    }
+
+    NHOMHANGHOA {
+        int MaNhomHangHoa PK
+        nvarchar TenNhomHangHoa
+        nvarchar status
+    }
+
+    HANGHOA {
+        int MaHangHoa PK
+        nvarchar TenHH
+        nvarchar dvt
+        decimal KhoiLuong
+        decimal Gia
+        int MaNhomHangHoa FK
+        nvarchar status
+    }
+
+    HOPDONGTHUEKHO {
+        int id PK
+        nvarchar So
+        nvarchar MaKH FK
+        decimal DienTich
+        decimal KL1MetVuong
+        decimal GiaThue
+        datetime2 TuNgay
+        datetime2 DenNgay
+        datetime2 NgayThanhLy
+        nvarchar status
+    }
+
+    NGHIEPVU {
+        nvarchar MaNghiepVu PK
+        nvarchar TenNghiepVu
+        nvarchar Status
+    }
+
+    CUNGDUONG {
+        int id PK
+        nvarchar TenCungDuong
+        decimal CuocPhi
+        decimal KhoangCach
+        decimal TaiTrongXe
+        nvarchar Status
+    }
+
+    XE {
+        nvarchar SoXe PK
+        nvarchar LoaiXe
+        decimal TaiTrong
+        nvarchar Status
+    }
+
+    NHAPXUAT {
+        nvarchar Id PK
+        nvarchar SCT
+        nvarchar Loai
+        datetime2 Ngay
+        nvarchar MaKHThue FK
+        nvarchar MaKH FK
+        int MaHDThueKho FK
+        nvarchar MaNghiepVu FK
+        nvarchar SoXe FK
+        int CungDuongId FK
+        nvarchar DonHangId FK
+        nvarchar DieuVanId FK
+        nvarchar Status
+    }
+
+    NHAPXUAT_CHITIET {
+        int Id PK
+        nvarchar NhapXuatId FK
+        int MaHH FK
+        decimal SL
+        decimal KL
+        decimal DG
+        int ChiTietDonHangId FK
+        int DieuVanChiTietId FK
+        nvarchar Status
+    }
+
+    DONHANG {
+        nvarchar Id PK
+        nvarchar SCT
+        datetime2 Ngay
+        nvarchar MaKH FK
+        int UserId FK
+        bit IsDaXuLy
+        nvarchar Status
+    }
+
+    DONHANG_CHITIET {
+        int Id PK
+        nvarchar DonHangId FK
+        int MaHH FK
+        nvarchar MaNCC FK
+        decimal SL
+        decimal SLTonKho
+        decimal SLCanMua
+        nvarchar Status
+    }
+
+    DIEUVAN {
+        nvarchar Id PK
+        nvarchar SCT
+        datetime2 Ngay
+        nvarchar MaNVGH1 FK
+        nvarchar MaNVGH2 FK
+        nvarchar TaiXe FK
+        nvarchar MaKHThueVC FK
+        nvarchar SoXe FK
+        int CungDuongId FK
+        decimal CuocPhi
+        nvarchar Status
+    }
+
+    DIEUVAN_CHITIET {
+        int Id PK
+        nvarchar DieuVanId FK
+        int DonHangChiTietId FK
+    }
+
+    NHOMHANGHOA ||--o{ HANGHOA : "chua"
+    KHACHHANG ||--o{ HOPDONGTHUEKHO : "thue kho"
+    KHACHHANG ||--o{ NHAPXUAT : "chu hang / doi tac"
+    HOPDONGTHUEKHO ||--o{ NHAPXUAT : "thuoc hop dong"
+    NGHIEPVU ||--o{ NHAPXUAT : "loai nghiep vu"
+    XE ||--o{ NHAPXUAT : "van chuyen"
+    CUNGDUONG ||--o{ NHAPXUAT : "tuyen duong"
+    NHAPXUAT ||--o{ NHAPXUAT_CHITIET : "gom chi tiet"
+    HANGHOA ||--o{ NHAPXUAT_CHITIET : "hang nhap xuat"
+
+    KHACHHANG ||--o{ DONHANG : "dat hang"
+    USERS ||--o{ DONHANG : "phu trach"
+    DONHANG ||--o{ DONHANG_CHITIET : "gom chi tiet"
+    HANGHOA ||--o{ DONHANG_CHITIET : "san pham"
+    KHACHHANG ||--o{ DONHANG_CHITIET : "nha cung cap"
+
+    KHACHHANG ||--o{ DIEUVAN : "tai xe / NVGH / KH thue VC"
+    XE ||--o{ DIEUVAN : "su dung xe"
+    CUNGDUONG ||--o{ DIEUVAN : "theo cung duong"
+    DIEUVAN ||--o{ DIEUVAN_CHITIET : "gom chuyen"
+    DONHANG_CHITIET ||--o{ DIEUVAN_CHITIET : "giao dong hang"
+
+    DONHANG ||--o{ NHAPXUAT : "phat sinh phieu"
+    DIEUVAN ||--o{ NHAPXUAT : "sinh phieu xuat"
+    DONHANG_CHITIET ||--o{ NHAPXUAT_CHITIET : "lien ket"
+    DIEUVAN_CHITIET ||--o{ NHAPXUAT_CHITIET : "lien ket"
+```
+
+---
+
+## 4.1. Tiến độ các bảng Database & Module
+
+| Bảng DB            | Flyway | Entity |        Repository        | Service |      API Controller      | Trạng thái              |
+|:-------------------|:------:|:------:|:------------------------:|:-------:|:------------------------:|:------------------------|
+| `USERS`            |  `V1`  |   ✅   |      ✅ (+ Custom)       |   ✅    | ✅ (Auth + Admin + Self) | Đã hoàn thành           |
+| `KHACHHANG`        |  `V1`  |   ✅   | ✅ (+ Custom + Pageable) |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
+| `NHOMHANGHOA`      |  `V1`  |   ✅   |            ✅            |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
+| `HANGHOA`          |  `V1`  |   ✅   | ✅ (+ Custom + Pageable) |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
+| `HOPDONGTHUEKHO`   |  `V2`  |   ✅   | ✅ (+ Custom + Pageable) |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
+| `NGHIEPVU`         |  `V3`  |   ✅   |      ✅ (+ Custom)       |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
+| `CUNGDUONG`        |  `V3`  |   ✅   |      ✅ (+ Custom)       |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
+| `XE`               |  `V3`  |   ✅   |      ✅ (+ Custom)       |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
+| `NHAPXUAT` (+ CT)  |  `V4`  |   ✅   |            ⬜            |   ⬜    |            ⬜            | Đang làm (xong Entity)  |
+| `DONHANG` (+ CT)   |  `V5`  |   ⬜   |            ⬜            |   ⬜    |            ⬜            | Đã xong schema (`V5`)   |
+| `DIEUVAN` (+ CT)   |  `V5`  |   ⬜   |            ⬜            |   ⬜    |            ⬜            | Đã xong schema (`V5`)   |
+| `DOANHTHU`         |   ⬜   |   ⬜   |            ⬜            |   ⬜    |            ⬜            | Chưa làm                |
 
 ---
 
@@ -216,7 +427,7 @@ Boot & SQL Server.
 ### Giai đoạn 1: Các bước nghiệp vụ lõi còn lại *(ưu tiên làm theo thứ tự)*
 
 #### Bước 3. Phiếu Nhập / Xuất kho (`NHAPXUAT` + `NHAPXUAT_CHITIET`) *(quan trọng nhất)*
-- [ ] **Flyway:** Tạo `V4__create_nhap_xuat.sql` tạo bảng header `NHAPXUAT` (FK: `KHACHHANG`, `HOPDONGTHUEKHO`, `NGHIEPVU`) và `NHAPXUAT_CHITIET` (FK: `NHAPXUAT`, `HANGHOA`).
+- [x] **Flyway:** Đã tạo `V4__create_nhap_xuat.sql` + Entity `WarehouseSlipsEntity`, `WarehouseSlipDetailsEntity`.
 - [ ] **Nghiệp vụ:**
   - Tạo/sửa phiếu **Master–Detail** trong `@Transactional` (lưu header + danh sách chi tiết cùng lúc).
   - **Check tồn kho khi xuất (`Loai = 'X'`):** Tính tổng `SL nhập - SL xuất` của khách đó trong kho; vượt tồn → ném `BadRequestException`.
@@ -231,7 +442,7 @@ Boot & SQL Server.
   - `GET /api/users/reports/nxt` — Báo cáo Nhập – Xuất – Tồn theo `tuNgay`, `denNgay`, `maKh`
 
 #### Bước 4. Đơn hàng bán & Điều vận (`DONHANG` → `DIEUVAN`)
-- [ ] **Flyway:** Tạo `V5__create_don_hang_dieu_van.sql` cho `DONHANG`, `DONHANG_CHITIET`, `DIEUVAN`, `DIEUVAN_CHITIET`.
+- [x] **Flyway:** Đã tạo `V5__create_don_hang_dieu_van.sql` (kèm FK ngược cho `NHAPXUAT` & Indexes).
 - [ ] **Nghiệp vụ Đơn hàng:** Tạo đơn, duyệt đơn (`IsDaXuLy`); lúc duyệt tự tính `SLCanMua = max(0, SL - (SLTonKho - SLDonChuaGiao))`.
 - [ ] **Nghiệp vụ Điều vận:** Gán `SoXe`, tài xế, `CungDuong`, `CuocPhi` cho các dòng chi tiết đơn đã duyệt; hỗ trợ sinh phiếu xuất kho tương ứng (gắn `DieuVanId` vào `NHAPXUAT`).
 - **API dự kiến:**
@@ -294,4 +505,4 @@ Boot & SQL Server.
 ### Giai đoạn 3: Hoàn thiện & Đóng gói dự án
 
 - [ ] **Viết Unit Test (`JUnit 5` + `Mockito`):** Tập trung test các hàm nghiệp vụ cốt lõi (check tồn kho khi xuất, tính `SLCanMua`, tính doanh thu & phí vượt hạn mức, ràng buộc xóa mềm).
-- [ ] **Hoàn thiện tài liệu & triển khai:** Bổ sung sơ đồ **ERD** + hướng dẫn chạy **Docker Compose / Flyway** vào `README.md`.
+- [ ] **Hoàn thiện triển khai:** Bổ sung `Dockerfile` / `docker-compose.yml` (SQL Server + Spring Boot) và hướng dẫn chạy Docker vào `README.md`.

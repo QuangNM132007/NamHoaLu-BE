@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Entity
 @Getter
@@ -28,4 +29,7 @@ public class VehiclesEntity {
     @Builder.Default
     @Enumerated(EnumType.STRING)
     private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
+
+    @OneToMany(mappedBy = "vehiclesEntity")
+    private List<WarehouseSlipsEntity> warehouseSlipsEntities;
 }

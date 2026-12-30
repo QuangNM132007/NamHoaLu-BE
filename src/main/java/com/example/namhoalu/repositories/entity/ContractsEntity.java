@@ -6,6 +6,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -64,5 +65,8 @@ public class ContractsEntity {
     @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
+
+    @OneToMany(mappedBy = "hopDongThueKho")
+    private List<WarehouseSlipsEntity> warehouseSlipsEntities;
 
 }

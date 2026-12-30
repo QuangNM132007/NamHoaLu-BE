@@ -4,6 +4,8 @@ import com.example.namhoalu.enums.ActiveInactiveStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
+
 @Entity
 @Getter
 @Setter
@@ -23,4 +25,7 @@ public class BusinessTypesEntity {
     @Builder.Default
     @Enumerated(EnumType.STRING)
     private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
+
+    @OneToMany(mappedBy = "businessTypesEntity")
+    private List<WarehouseSlipsEntity> warehouseSlipsEntities;
 }
