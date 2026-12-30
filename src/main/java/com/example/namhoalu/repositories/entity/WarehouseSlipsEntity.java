@@ -1,0 +1,92 @@
+package com.example.namhoalu.repositories.entity;
+
+import com.example.namhoalu.enums.ActiveInactiveStatus;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Entity
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "NHAPXUAT")
+public class WarehouseSlipsEntity {
+    @Id
+    @Column(name = "Id", nullable = false)
+    private String id;
+
+    @Column(name = "SCT")
+    private String soChungTu;
+
+    @Column(name = "Loai", nullable = false)
+    private String loai;
+
+    @Column(name = "Ngay", nullable = false)
+    private LocalDateTime ngay;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "MaKHThue", nullable = false)
+    private CustomersEntity khachHangThue;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "MaKH", nullable = true)
+    private CustomersEntity khachHang;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "MaHDThueKho", nullable = false)
+    private ContractsEntity hopDongThueKho;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "MaNghiepVu", nullable = false)
+    private BusinessTypesEntity businessTypesEntity;
+
+    @Column(name = "NoiNhanHang")
+    private String noiNhanHang;
+
+    @Column(name = "NoiDung")
+    private String noiDung;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "SoXe")
+    private VehiclesEntity vehiclesEntity;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "CungDuongId")
+    private RoutesEntity routesEntity;
+
+    @Column(name = "CuocPhi")
+    private BigDecimal cuocPhi;
+
+    @Column(name = "GiaoThang")
+    @Builder.Default
+    private boolean isGiaoThang = false;
+
+    @Column(name = "IsKhoDaXacNhan")
+    @Builder.Default
+    private boolean isKhoDaXacNhan = false;
+
+    @Column(name = "DonHangId")
+    private String donHangId;
+
+    @Column(name = "DieuVanId")
+    private String dieuVanId;
+
+    @Column(name = "LyDoHuy")
+    private String lyDoHuy;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "Status", nullable = false)
+    private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
+
+    @Column(name = "CreatedDate")
+    private LocalDateTime createdDate;
+
+    @OneToMany(mappedBy = "warehouseSlipsEntity")
+    private List<WarehouseSlipDetailsEntity> warehouseSlipDetailsEntities;
+}

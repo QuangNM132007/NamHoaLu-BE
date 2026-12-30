@@ -1,10 +1,10 @@
 package com.example.namhoalu.repositories.customs;
 
 import com.example.namhoalu.repositories.entity.CustomersEntity;
-import com.example.namhoalu.service.model.CustomersRequestDTO;
-
-import java.util.List;
+import com.example.namhoalu.service.model.customers.CustomersSearchRequestDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface CustomersRepositoryCustom {
-    List<CustomersEntity> findCustomersDynamic(CustomersRequestDTO customersRequestDTO);
+    Page<CustomersEntity> getCustomersDynamic(CustomersSearchRequestDTO customersSearchRequestDTO, Pageable pageable);
 }

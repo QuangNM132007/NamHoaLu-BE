@@ -1,12 +1,12 @@
 package com.example.namhoalu.repositories.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.example.namhoalu.enums.ActiveInactiveStatus;
+import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -39,6 +39,21 @@ public class CustomersEntity {
     @Column(name = "CCCD", length = 20)
     private String cccd;
 
+    @CreationTimestamp
     @Column(name = "CreatedDate", nullable = false)
     private LocalDateTime createdDate;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
+
+    @OneToMany(mappedBy = "customersEntity")
+    private List<ContractsEntity> contractsEntities;
+
+    @OneToMany(mappedBy = "khachHangThue")
+    private List<WarehouseSlipsEntity> warehouseSlipsEntitiesKhachHangThue;
+
+    @OneToMany(mappedBy = "khachHang")
+    private List<WarehouseSlipsEntity> warehouseSlipsEntitiesKhachHang;
 }

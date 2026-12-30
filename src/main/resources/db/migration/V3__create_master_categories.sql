@@ -1,0 +1,37 @@
+CREATE TABLE NGHIEPVU
+(
+    MaNghiepVu  NVARCHAR(50)  NOT NULL,
+    TenNghiepVu NVARCHAR(250) NOT NULL,
+    Status      NVARCHAR(20)  NOT NULL
+        CONSTRAINT DF_NGHIEPVU_Status DEFAULT 'ACTIVE',
+    CONSTRAINT PK_NGHIEPVU_MANGHIEPVU PRIMARY KEY (MaNghiepVu),
+    CONSTRAINT CK_NGHIEPVU_Status CHECK (Status IN ('ACTIVE', 'INACTIVE'))
+);
+
+CREATE TABLE CUNGDUONG
+(
+    id           INT IDENTITY (1,1) NOT NULL,
+    TenCungDuong NVARCHAR(250)      NOT NULL,
+    CuocPhi      DECIMAL(18, 2)     NOT NULL
+        CONSTRAINT DF_CUNGDUONG_CuocPhi DEFAULT 0,
+    KhoangCach   DECIMAL(18, 2)     NULL,
+    TaiTrongXe   DECIMAL(18, 2)     NULL,
+    Status       NVARCHAR(20)       NOT NULL
+        CONSTRAINT DF_CUNGDUONG_Status DEFAULT 'ACTIVE',
+    CONSTRAINT PK_CUNGDUONG_ID PRIMARY KEY (id),
+    CONSTRAINT CK_CUNGDUONG_Values CHECK (CuocPhi >= 0 AND (KhoangCach IS NULL OR KhoangCach >= 0) AND
+                                          (TaiTrongXe IS NULL OR TaiTrongXe >= 0)),
+    CONSTRAINT CK_CUNGDUONG_Status CHECK (Status IN ('ACTIVE', 'INACTIVE'))
+);
+
+CREATE TABLE XE
+(
+    SoXe     NVARCHAR(50)   NOT NULL,
+    LoaiXe   NVARCHAR(250)  NULL,
+    TaiTrong DECIMAL(18, 2) NULL,
+    Status   NVARCHAR(20)   NOT NULL
+        CONSTRAINT DF_XE_Status DEFAULT 'ACTIVE',
+    CONSTRAINT PK_XE_SOXE PRIMARY KEY (SoXe),
+    CONSTRAINT CK_XE_TaiTrong CHECK (TaiTrong IS NULL OR TaiTrong >= 0),
+    CONSTRAINT CK_XE_Status CHECK (Status IN ('ACTIVE', 'INACTIVE'))
+);
