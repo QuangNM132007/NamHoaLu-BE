@@ -47,6 +47,18 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
     @Autowired
     private ProductsRepository productsRepository;
 
+    @Autowired
+    private OrdersRepository ordersRepository;
+
+    @Autowired
+    private OrderDetailsRepository orderDetailsRepository;
+
+    @Autowired
+    private DispatchesRepository dispatchesRepository;
+
+    @Autowired
+    private DispatchDetailsRepository dispatchDetailsRepository;
+
     private WarehouseSlipsResponseDTO fromWarehouseSlipsEntityToResponseDTO(WarehouseSlipsEntity entity) {
         return WarehouseSlipsResponseDTO.builder()
                 .id(entity.getId())
@@ -69,8 +81,8 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
                 .cuocPhi(entity.getCuocPhi())
                 .isGiaoThang(entity.isGiaoThang())
                 .isKhoDaXacNhan(entity.isKhoDaXacNhan())
-                .donHangId(entity.getDonHangId())
-                .dieuVanId(entity.getDieuVanId())
+                .donHangId(entity.getOrdersEntity() != null ? entity.getOrdersEntity().getId() : null)
+                .dieuVanId(entity.getDispatchesEntity() != null ? entity.getDispatchesEntity().getId() : null)
                 .lyDoHuy(entity.getLyDoHuy())
                 .status(entity.getStatus())
                 .createdDate(entity.getCreatedDate())
@@ -79,7 +91,21 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
     }
 
     private WarehouseSlipDetailsResponseDTO fromWarehouseSlipDetailsEntityToResponseDTO(WarehouseSlipDetailsEntity warehouseSlipDetailsEntity) {
-        return WarehouseSlipDetailsResponseDTO.builder().id(warehouseSlipDetailsEntity.getId()).maHangHoa(warehouseSlipDetailsEntity.getProductsEntity().getMaHangHoa()).tenHangHoa(warehouseSlipDetailsEntity.getProductsEntity().getTenHangHoa()).soLuong(warehouseSlipDetailsEntity.getSoLuong()).khoiLuong(warehouseSlipDetailsEntity.getKhoiLuong()).donGia(warehouseSlipDetailsEntity.getDonGia()).donGiaBocXep(warehouseSlipDetailsEntity.getDonGiaBocXep()).quyCach(warehouseSlipDetailsEntity.getQuyCach()).soKien(warehouseSlipDetailsEntity.getSoKien()).chiTietDonHangId(warehouseSlipDetailsEntity.getChiTietDonHangId()).dieuVanChiTietId(warehouseSlipDetailsEntity.getDieuVanChiTietId()).status(warehouseSlipDetailsEntity.getStatus()).createdDate(warehouseSlipDetailsEntity.getCreatedDate()).build();
+        return WarehouseSlipDetailsResponseDTO.builder()
+                .id(warehouseSlipDetailsEntity.getId())
+                .maHangHoa(warehouseSlipDetailsEntity.getProductsEntity().getMaHangHoa())
+                .tenHangHoa(warehouseSlipDetailsEntity.getProductsEntity().getTenHangHoa())
+                .soLuong(warehouseSlipDetailsEntity.getSoLuong())
+                .khoiLuong(warehouseSlipDetailsEntity.getKhoiLuong())
+                .donGia(warehouseSlipDetailsEntity.getDonGia())
+                .donGiaBocXep(warehouseSlipDetailsEntity.getDonGiaBocXep())
+                .quyCach(warehouseSlipDetailsEntity.getQuyCach())
+                .soKien(warehouseSlipDetailsEntity.getSoKien())
+                .chiTietDonHangId(warehouseSlipDetailsEntity.getOrderDetailsEntity() != null ? warehouseSlipDetailsEntity.getOrderDetailsEntity().getId() : null)
+                .dieuVanChiTietId(warehouseSlipDetailsEntity.getDispatchDetailsEntity() != null ? warehouseSlipDetailsEntity.getDispatchDetailsEntity().getId() : null)
+                .status(warehouseSlipDetailsEntity.getStatus())
+                .createdDate(warehouseSlipDetailsEntity.getCreatedDate())
+                .build();
     }
 
 
@@ -110,8 +136,8 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
                 .cuocPhi(entity.getCuocPhi())
                 .isGiaoThang(entity.isGiaoThang())
                 .isKhoDaXacNhan(entity.isKhoDaXacNhan())
-                .donHangId(entity.getDonHangId())
-                .dieuVanId(entity.getDieuVanId())
+                .donHangId(entity.getOrdersEntity() != null ? entity.getOrdersEntity().getId() : null)
+                .dieuVanId(entity.getDispatchesEntity() != null ? entity.getDispatchesEntity().getId() : null)
                 .lyDoHuy(entity.getLyDoHuy())
                 .status(entity.getStatus())
                 .createdDate(entity.getCreatedDate())
@@ -252,6 +278,18 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cung đường đang hoạt động với id: " + dto.getCungDuongId()));
         }
 
+        OrdersEntity donHang = null;
+        if (StringUtils.hasText(dto.getDonHangId())) {
+            donHang = ordersRepository.findByIdAndStatus(dto.getDonHangId().trim(), ActiveInactiveStatus.ACTIVE)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng đang hoạt động với id: " + dto.getDonHangId()));
+        }
+
+        DispatchesEntity dieuVan = null;
+        if (StringUtils.hasText(dto.getDieuVanId())) {
+            dieuVan = dispatchesRepository.findByIdAndStatus(dto.getDieuVanId().trim(), ActiveInactiveStatus.ACTIVE)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu điều vận đang hoạt động với id: " + dto.getDieuVanId()));
+        }
+
         // 3. Kiểm tra danh sách hàng hóa (tồn tại & ACTIVE) và chuẩn bị list detail
 
         List<WarehouseSlipDetailsEntity> detailEntities = new ArrayList<>();
@@ -263,6 +301,18 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
                 throw new BadRequestException("Hàng hóa '" + product.getTenHangHoa() + "' đã ngừng hoạt động");
             }
 
+            OrderDetailsEntity chiTietDonHang = null;
+            if (item.getChiTietDonHangId() != null) {
+                chiTietDonHang = orderDetailsRepository.findByIdAndStatus(item.getChiTietDonHangId(), ActiveInactiveStatus.ACTIVE)
+                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chi tiết đơn hàng đang hoạt động với id: " + item.getChiTietDonHangId()));
+            }
+
+            DispatchDetailsEntity dieuVanChiTiet = null;
+            if (item.getDieuVanChiTietId() != null) {
+                dieuVanChiTiet = dispatchDetailsRepository.findById(item.getDieuVanChiTietId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chi tiết điều vận với id: " + item.getDieuVanChiTietId()));
+            }
+
             WarehouseSlipDetailsEntity detail = WarehouseSlipDetailsEntity.builder()
                     .productsEntity(product)
                     .soLuong(item.getSoLuong())
@@ -271,8 +321,8 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
                     .donGiaBocXep(item.getDonGiaBocXep())
                     .quyCach(StringUtils.hasText(item.getQuyCach()) ? item.getQuyCach().trim() : null)
                     .soKien(item.getSoKien())
-                    .chiTietDonHangId(item.getChiTietDonHangId())
-                    .dieuVanChiTietId(item.getDieuVanChiTietId())
+                    .orderDetailsEntity(chiTietDonHang)
+                    .dispatchDetailsEntity(dieuVanChiTiet)
                     .status(ActiveInactiveStatus.ACTIVE)
                     .build();
             detailEntities.add(detail);
@@ -295,8 +345,8 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
                 .cuocPhi(dto.getCuocPhi())
                 .isGiaoThang(dto.isGiaoThang())
                 .isKhoDaXacNhan(dto.isKhoDaXacNhan())
-                .donHangId(StringUtils.hasText(dto.getDonHangId()) ? dto.getDonHangId().trim() : null)
-                .dieuVanId(StringUtils.hasText(dto.getDieuVanId()) ? dto.getDieuVanId().trim() : null)
+                .ordersEntity(donHang)
+                .dispatchesEntity(dieuVan)
                 .status(ActiveInactiveStatus.ACTIVE)
                 .build();
 
@@ -383,6 +433,18 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cung đường đang hoạt động với id: " + dto.getCungDuongId()));
         }
 
+        OrdersEntity donHang = null;
+        if (StringUtils.hasText(dto.getDonHangId())) {
+            donHang = ordersRepository.findByIdAndStatus(dto.getDonHangId().trim(), ActiveInactiveStatus.ACTIVE)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng đang hoạt động với id: " + dto.getDonHangId()));
+        }
+
+        DispatchesEntity dieuVan = null;
+        if (StringUtils.hasText(dto.getDieuVanId())) {
+            dieuVan = dispatchesRepository.findByIdAndStatus(dto.getDieuVanId().trim(), ActiveInactiveStatus.ACTIVE)
+                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu điều vận đang hoạt động với id: " + dto.getDieuVanId()));
+        }
+
         // 3. Kiểm tra danh sách hàng hóa mới (tồn tại & ACTIVE) và chuẩn bị list detail mới
         List<WarehouseSlipDetailsEntity> newDetailEntities = new ArrayList<>();
         for (WarehouseSlipDetailsCreateRequestDTO item : dto.getDetails()) {
@@ -390,6 +452,18 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
                     .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hàng hóa với mã: " + item.getMaHangHoa()));
             if (product.getStatus() == ActiveInactiveStatus.INACTIVE) {
                 throw new BadRequestException("Hàng hóa '" + product.getTenHangHoa() + "' đã ngừng hoạt động");
+            }
+
+            OrderDetailsEntity chiTietDonHang = null;
+            if (item.getChiTietDonHangId() != null) {
+                chiTietDonHang = orderDetailsRepository.findByIdAndStatus(item.getChiTietDonHangId(), ActiveInactiveStatus.ACTIVE)
+                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chi tiết đơn hàng đang hoạt động với id: " + item.getChiTietDonHangId()));
+            }
+
+            DispatchDetailsEntity dieuVanChiTiet = null;
+            if (item.getDieuVanChiTietId() != null) {
+                dieuVanChiTiet = dispatchDetailsRepository.findById(item.getDieuVanChiTietId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy chi tiết điều vận với id: " + item.getDieuVanChiTietId()));
             }
 
             WarehouseSlipDetailsEntity detail = WarehouseSlipDetailsEntity.builder()
@@ -401,8 +475,8 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
                     .donGiaBocXep(item.getDonGiaBocXep())
                     .quyCach(StringUtils.hasText(item.getQuyCach()) ? item.getQuyCach().trim() : null)
                     .soKien(item.getSoKien())
-                    .chiTietDonHangId(item.getChiTietDonHangId())
-                    .dieuVanChiTietId(item.getDieuVanChiTietId())
+                    .orderDetailsEntity(chiTietDonHang)
+                    .dispatchDetailsEntity(dieuVanChiTiet)
                     .status(ActiveInactiveStatus.ACTIVE)
                     .build();
             newDetailEntities.add(detail);
@@ -423,8 +497,8 @@ public class WarehouseSlipsServiceImpl implements WarehouseSlipsService {
         existingSlip.setCuocPhi(dto.getCuocPhi());
         existingSlip.setGiaoThang(dto.isGiaoThang());
         existingSlip.setKhoDaXacNhan(dto.isKhoDaXacNhan());
-        existingSlip.setDonHangId(StringUtils.hasText(dto.getDonHangId()) ? dto.getDonHangId().trim() : null);
-        existingSlip.setDieuVanId(StringUtils.hasText(dto.getDieuVanId()) ? dto.getDieuVanId().trim() : null);
+        existingSlip.setOrdersEntity(donHang);
+        existingSlip.setDispatchesEntity(dieuVan);
 
         WarehouseSlipsEntity savedHeader = warehouseSlipsRepository.saveAndFlush(existingSlip);
 

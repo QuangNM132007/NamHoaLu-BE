@@ -71,11 +71,13 @@ public class WarehouseSlipsEntity {
     @Builder.Default
     private boolean isKhoDaXacNhan = false;
 
-    @Column(name = "DonHangId")
-    private String donHangId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "DonHangId")
+    private OrdersEntity ordersEntity;
 
-    @Column(name = "DieuVanId")
-    private String dieuVanId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "DieuVanId")
+    private DispatchesEntity dispatchesEntity;
 
     @Column(name = "LyDoHuy")
     private String lyDoHuy;

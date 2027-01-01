@@ -48,11 +48,13 @@ public class WarehouseSlipDetailsEntity {
     @Column(name = "SoKien")
     private Integer soKien;
 
-    @Column(name = "ChiTietDonHangId")
-    private Integer chiTietDonHangId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ChiTietDonHangId")
+    private OrderDetailsEntity orderDetailsEntity;
 
-    @Column(name = "DieuVanChiTietId")
-    private Integer dieuVanChiTietId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "DieuVanChiTietId")
+    private DispatchDetailsEntity dispatchDetailsEntity;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
