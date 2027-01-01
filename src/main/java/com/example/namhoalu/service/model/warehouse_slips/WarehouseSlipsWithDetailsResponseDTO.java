@@ -47,6 +47,7 @@ public class WarehouseSlipsWithDetailsResponseDTO {
 
     private ActiveInactiveStatus status;
     private LocalDateTime createdDate;
+    private Long version;
 
     private List<WarehouseSlipDetailsResponseDTO> warehouseSlipDetailsResponseDTOS;
 

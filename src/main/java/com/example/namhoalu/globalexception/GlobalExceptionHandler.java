@@ -2,6 +2,8 @@ package com.example.namhoalu.globalexception;
 
 import com.example.namhoalu.globalexception.CustomsException.*;
 import com.example.namhoalu.globalexception.ErrorDTO.ErrorResponseDTO;
+import jakarta.persistence.OptimisticLockException;
+import org.hibernate.dialect.lock.OptimisticEntityLockException;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -118,5 +120,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponseDTO> handleConflict(ConflictException ex) {
         return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler({OptimisticEntityLockException.class, OptimisticLockException.class})
+    public ResponseEntity<ErrorResponseDTO> handleOptimisticEntryLock(Exception ex) {
+        return buildError(HttpStatus.CONFLICT, "Dữ liệu này vừa được người khác cập nhật. Vui lòng tải lại trang và thử lại.");
     }
 }

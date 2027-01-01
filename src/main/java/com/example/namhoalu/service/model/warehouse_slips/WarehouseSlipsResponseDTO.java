@@ -46,4 +46,5 @@ public class WarehouseSlipsResponseDTO {
 
     private ActiveInactiveStatus status;
     private LocalDateTime createdDate;
+    private Long version;
 }

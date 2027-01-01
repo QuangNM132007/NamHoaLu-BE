@@ -3,6 +3,7 @@ package com.example.namhoalu.repositories.entity;
 import com.example.namhoalu.enums.ActiveInactiveStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -85,7 +86,12 @@ public class WarehouseSlipsEntity {
     private ActiveInactiveStatus status = ActiveInactiveStatus.ACTIVE;
 
     @Column(name = "CreatedDate")
+    @CreationTimestamp
     private LocalDateTime createdDate;
+
+    @Version
+    @Column(name = "Version", nullable = false)
+    private Long version;
 
     @OneToMany(mappedBy = "warehouseSlipsEntity")
     private List<WarehouseSlipDetailsEntity> warehouseSlipDetailsEntities;

@@ -54,11 +54,12 @@ Khi khởi động, Spring Boot sẽ tự động thực hiện theo thứ tự:
    | `V3` | `V3__create_master_categories.sql` | Tạo `NGHIEPVU`, `CUNGDUONG`, `XE` |
    | `V4` | `V4__create_nhap_xuat.sql` | Tạo `NHAPXUAT`, `NHAPXUAT_CHITIET` |
    | `V5` | `V5__create_don_hang_dieu_van.sql` | Tạo `DONHANG`, `DONHANG_CHITIET`, `DIEUVAN`, `DIEUVAN_CHITIET` + gắn FK cho `NHAPXUAT` & Indexes |
+   | `V6` | `V6__add_version_to_nhapxuat.sql` | Thêm cột `Version` (`BIGINT DEFAULT 0`) vào `NHAPXUAT` phục vụ Optimistic Locking (`@Version`) |
 2. **Hibernate** chạy ở chế độ `ddl-auto=validate` để đối chiếu toàn bộ JPA Entity khớp 100% với schema vừa migrate.
 3. **`DataInitializer`** tự động khởi tạo tài khoản `ADMIN` mặc định từ biến `ADMIN_*` trong `.env` (nếu email chưa tồn tại).
 
 > **Lưu ý khi làm việc với Flyway:**
-> - **Không chỉnh sửa file `V*__*.sql` đã chạy thành công** trên DB (sẽ gây lỗi `Validate failed: Migrations have failed validation / checksum mismatch`). Mọi thay đổi schema mới hãy tạo file tăng version tiếp theo (`V6__...sql`).
+> - **Không chỉnh sửa file `V*__*.sql` đã chạy thành công** trên DB (sẽ gây lỗi `Validate failed: Migrations have failed validation / checksum mismatch`). Mọi thay đổi schema mới hãy tạo file tăng version tiếp theo (`V7__...sql`).
 > - Nếu gắn Flyway vào một DB đã có bảng sẵn từ trước, dự án đã bật sẵn `spring.flyway.baseline-on-migrate=true`.
 > - Kiểm tra lịch sử migration trong SQL Server bằng lệnh: `SELECT * FROM dbo.flyway_schema_history;`
 
@@ -189,6 +190,7 @@ erDiagram
         nvarchar DonHangId FK
         nvarchar DieuVanId FK
         nvarchar Status
+        bigint Version
     }
 
     NHAPXUAT_CHITIET {
@@ -286,7 +288,7 @@ erDiagram
 | `NGHIEPVU`         |  `V3`  |   ✅   |      ✅ (+ Custom)       |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
 | `CUNGDUONG`        |  `V3`  |   ✅   |      ✅ (+ Custom)       |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
 | `XE`               |  `V3`  |   ✅   |      ✅ (+ Custom)       |   ✅    |     ✅ (Users CRUD)      | Đã hoàn thành           |
-| `NHAPXUAT` (+ CT)  |  `V4`  |   ✅   |            ⬜            |   ⬜    |            ⬜            | Đang làm (xong Entity)  |
+| `NHAPXUAT` (+ CT)  | `V4, V6` |   ✅   | ✅ (+ Custom + Pageable) |   ✅    | ✅ (Users CRUD + Stock + NXT) | Đã hoàn thành           |
 | `DONHANG` (+ CT)   |  `V5`  |   ⬜   |            ⬜            |   ⬜    |            ⬜            | Đã xong schema (`V5`)   |
 | `DIEUVAN` (+ CT)   |  `V5`  |   ⬜   |            ⬜            |   ⬜    |            ⬜            | Đã xong schema (`V5`)   |
 | `DOANHTHU`         |   ⬜   |   ⬜   |            ⬜            |   ⬜    |            ⬜            | Chưa làm                |
@@ -404,6 +406,19 @@ erDiagram
 | `PATCH`  | `/api/users/vehicles/{soXe}/restore`    | Khôi phục xe đã xóa mềm (`INACTIVE` → `ACTIVE`)                            |
 | `DELETE` | `/api/users/vehicles/{soXe}`            | Xóa mềm xe (`status = INACTIVE`, `204 No Content`)                         |
 
+### 5.11. Quản lý Phiếu Nhập / Xuất kho & Tồn kho (`WarehouseSlipsApi`)
+
+| Method   | Endpoint                               | Mô tả                                                                                                                                   |
+|:---------|:---------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------|
+| `GET`    | `/api/users/warehouse-slips`           | Tìm kiếm động + phân trang phiếu `ACTIVE` (lọc theo `loai` N/X, `maKh`, `maKhThue`, `tuNgay`, `denNgay`)                                |
+| `GET`    | `/api/users/warehouse-slips/inactive`  | Tìm kiếm động + phân trang phiếu `INACTIVE`                                                                                             |
+| `GET`    | `/api/users/warehouse-slips/{id}`      | Xem chi tiết 1 phiếu `ACTIVE` kèm danh sách `NHAPXUAT_CHITIET`                                                                          |
+| `POST`   | `/api/users/warehouse-slips`           | Tạo phiếu nhập/xuất **Master–Detail** (`201 Created`, check toàn bộ FK `ACTIVE`, check tồn kho khi `loai = 'X'`)                        |
+| `PUT`    | `/api/users/warehouse-slips/{id}`      | Cập nhật phiếu **Master–Detail** (chống ghi đè đồng thời bằng **`@Version` Optimistic Locking**, check tồn kho loại trừ phiếu đang sửa) |
+| `DELETE` | `/api/users/warehouse-slips/{id}`      | Xóa mềm phiếu (`Detail` trước → `Header` sau, lưu `lyDoHuy`; nếu xóa phiếu `N` sẽ chặn nếu làm âm tồn kho, `204 No Content`)            |
+| `GET`    | `/api/users/inventory/stock`           | Tra cứu tồn kho hiện tại theo `maKhThue` & `maHangHoa`                                                                                  |
+| `GET`    | `/api/users/reports/nxt`               | Báo cáo **Nhập – Xuất – Tồn** theo `maKhThue`, `tuNgay`, `denNgay` (`tonDauKy`, `nhapTrongKy`, `xuatTrongKy`, `tonCuoiKy`)              |
+
 ---
 
 ## 6. Bảo mật, CORS & Xử lý lỗi
@@ -418,28 +433,13 @@ erDiagram
     - `401 Unauthorized`: `BadCredentialsException`, `CustomAuthenticationEntryPoint`
     - `403 Forbidden`: `ForbiddenException`, `CustomAccessDeniedHandler`
     - `404 Not Found`: `ResourceNotFoundException`
-    - `409 Conflict`: `DuplicateResourceException`
+    - `409 Conflict`: `DuplicateResourceException`, `ConflictException`, Optimistic Locking (`@Version`)
 
 ---
 
 ## 7. Lộ trình & Việc cần làm tiếp (TODO)
 
 ### Giai đoạn 1: Các bước nghiệp vụ lõi còn lại *(ưu tiên làm theo thứ tự)*
-
-#### Bước 3. Phiếu Nhập / Xuất kho (`NHAPXUAT` + `NHAPXUAT_CHITIET`) *(quan trọng nhất)*
-- [x] **Flyway:** Đã tạo `V4__create_nhap_xuat.sql` + Entity `WarehouseSlipsEntity`, `WarehouseSlipDetailsEntity`.
-- [ ] **Nghiệp vụ:**
-  - Tạo/sửa phiếu **Master–Detail** trong `@Transactional` (lưu header + danh sách chi tiết cùng lúc).
-  - **Check tồn kho khi xuất (`Loai = 'X'`):** Tính tổng `SL nhập - SL xuất` của khách đó trong kho; vượt tồn → ném `BadRequestException`.
-  - **Báo cáo Nhập – Xuất – Tồn (NXT):** Nhận `tuNgay`, `denNgay`, `maKh` → trả tồn đầu kỳ, nhập trong kỳ, xuất trong kỳ, tồn cuối kỳ (thay cho `fn_11`, `fn_12` cũ).
-- **API dự kiến:**
-  - `GET /api/users/warehouse-slips` — Tìm kiếm động + phân trang (lọc theo `loai` N/X, `maKh`, `maHopDong`, khoảng ngày, `status`)
-  - `GET /api/users/warehouse-slips/{id}` — Xem chi tiết phiếu kèm danh sách `NHAPXUAT_CHITIET`
-  - `POST /api/users/warehouse-slips` — Tạo phiếu nhập/xuất kho (Master–Detail, có check tồn nếu là phiếu xuất)
-  - `PUT /api/users/warehouse-slips/{id}` — Cập nhật phiếu nhập/xuất kho (có tính lại & check tồn kho)
-  - `DELETE /api/users/warehouse-slips/{id}` — Xóa mềm / hủy phiếu kho
-  - `GET /api/users/inventory/stock` — Tra cứu tồn kho hiện tại theo `maKh`, `maHangHoa`
-  - `GET /api/users/reports/nxt` — Báo cáo Nhập – Xuất – Tồn theo `tuNgay`, `denNgay`, `maKh`
 
 #### Bước 4. Đơn hàng bán & Điều vận (`DONHANG` → `DIEUVAN`)
 - [x] **Flyway:** Đã tạo `V5__create_don_hang_dieu_van.sql` (kèm FK ngược cho `NHAPXUAT` & Indexes).
@@ -462,7 +462,7 @@ erDiagram
     - `DELETE /api/users/dispatches/{id}` — Xóa mềm / hủy phiếu điều vận
 
 #### Bước 5. Doanh thu tháng (`DOANHTHU`)
-- [ ] **Flyway:** Tạo `V6__create_doanh_thu.sql` lưu `NamThang`, `MaKHThue`, `MaHopDong`, `PhiThueKho`, `PhiVuotPhamVi`, `PhiNhapXuat`.
+- [ ] **Flyway:** Tạo `V7__create_doanh_thu.sql` lưu `NamThang`, `MaKHThue`, `MaHopDong`, `PhiThueKho`, `PhiVuotPhamVi`, `PhiNhapXuat`.
 - [ ] **Nghiệp vụ:** Chốt doanh thu tháng theo `tuNgay`, `denNgay`, tự tổng hợp 3 khoản:
   1. Tiền thuê kho cố định (`HOPDONGTHUEKHO.GiaThue`).
   2. Phí vượt hạn mức tồn kho (nếu khối lượng tồn trong ngày > `DienTich * KL1MetVuong`).
